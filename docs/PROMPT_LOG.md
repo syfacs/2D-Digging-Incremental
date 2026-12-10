@@ -105,3 +105,58 @@ proceed with migration, no need for swarms"
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
+
+
+## Entry 07 - 2026-12-10 21:01
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Add water splash particles + SFX, expanding surface ripples, underwater bubbles, and a foreground translucent water immersion overlay rendered in front of the player.
+- Prompt (exact): "there are currently no effects for water, add a splash effect when player jumps in, add a ripple effect, make water overlay in front of the player so it looks like the player is in the water."
+- What the agent did: Documented the water effects in docs/SPEC.md, added WaterRipple/WaterDroplet types and water rendering/audio configs, implemented water surface detection and entry/exit/movement splash, ripple, and bubble triggers with procedural splash SFX, and added a translucent turquoise foreground water veil pass in RendererManager rendered in front of the miner with shoreline-clipped surface ripples; verified via tsc, vite build, and live browser testing.
+- Files changed: docs/SPEC.md, docs/TESTS.md, docs/PROMPT_LOG.md, src/Core/Types.ts, src/Configs/Renderer.ts, src/Configs/Audio.ts, src/Managers/VoxelWorldManager.ts, src/Managers/AudioManager.ts, src/Managers/EntityManager.ts, src/Managers/PlayerManager.ts, src/Managers/RendererManager.ts
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 08 - 2026-12-10 21:31
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Generate voxel-style HUD icons (Backpack, Upgrades, Tools, Layers, Surface Up, Sound On, Sound Off) and replace the Lucide line icons in the top-right HUD bar.
+- Prompt (exact): "generate the icon using nano banana 3 and replace these icons. Make sure it is in a voxel style. / fallback to an older model"
+- What the agent did: Generated the voxel Backpack icon on Nano Banana 3 and, after Nano Banana 3 remained overloaded (HTTP 503) and the user approved falling back, generated the remaining 6 voxel icons via Canva's image generator, stripped magenta backgrounds into crisp 64x64 transparent PNGs in src/Assets/Icons/, registered them in reconciled src/Data/HudIcon/, replaced all top-right HUD icons in HudOverlay.tsx, and verified with tsc, vite build, and live browser QA.
+- Files changed: src/Assets/Icons/Backpack.png, src/Assets/Icons/Upgrades.png, src/Assets/Icons/Tools.png, src/Assets/Icons/Layers.png, src/Assets/Icons/SurfaceUp.png, src/Assets/Icons/SoundOn.png, src/Assets/Icons/SoundOff.png, src/Core/Types.ts, src/Data/HudIcon/defaults.ts, src/Data/HudIcon/index.ts, src/Components/PixelSprite.tsx, src/Components/HudOverlay.tsx, docs/SPEC.md, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 09 - 2026-12-10 21:42
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Fix falling objects (debris, uprooted props/cattails, dynamite, popped treasures, splash droplets) overlaying in front of solid terrain walls.
+- Prompt (exact): "issue with falling objects, they are overlayed in front of the walls"
+- What the agent did: Refactored RendererManager into a single-pass dual-buffer terrain pipeline (bg_off_canvas for mined cavern back-walls and background water, off_canvas for solid foreground walls), placing surface props, cattails/reeds, non-spark falling debris, dynamite, splash droplets, and popped treasures between the two passes so they appear inside open shafts while staying cleanly occluded behind solid terrain walls; verified with tsc, vite build, and live browser QA.
+- Files changed: src/Managers/RendererManager.ts, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 10 - 2026-12-10 21:46
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Fix torches being placeable inside solid blocks or mid-air so they can only be placed on solid ground or adjacent walls.
+- Prompt (exact): "fix torch being able to place in blocks, you should only be able place them on grounds or walls"
+- What the agent did: Added strict can_place_torch and has_torch_support validation in EntityManager requiring open AIR at the torch and flame cells plus solid ground below or a solid wall beside it, extended unsupported/buried torch detach and +1 Torch refund to both surface and underground torches, adjusted KeyF placement height in GameManager, added red-dashed invalid vs. gold valid torch reticle feedback in RendererManager, and verified via tsc, vite build, and live browser testing.
+- Files changed: src/Managers/EntityManager.ts, src/Managers/GameManager.ts, src/Managers/RendererManager.ts, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 11 - 2026-12-10 21:50
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Allow torches to be mounted on underground cavern background walls (Terraria-style) while still blocking solid blocks, water, and open sky.
+- Prompt (exact): "when i said wall, i meant the background layer (where the cursor is pointing)"
+- What the agent did: Updated has_torch_support in EntityManager.ts to treat underground cavern background walls (y >= surface_profile[x]) as valid torch support while preserving open-AIR checks (blocking solid blocks and water) and open-sky ground/side-wall checks, then verified with npm run lint and npm run build.
+- Files changed: src/Managers/EntityManager.ts, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN

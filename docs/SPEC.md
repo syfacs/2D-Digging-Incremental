@@ -33,6 +33,10 @@
   - `solid_hard` (Sandstone through Hellstone): Rigid strata that resist strikes, display fracture crack overlays as HP drops, and emit sparks/chips.
   - `seal` (Ancient Seal Barrier): Indestructible (`999,999` HP) 5-row rune-etched barrier separating locked layers until unlocked.
   - `none` (Air, Water): Dynamic `WATER` runs at `60%` tick cadence (`water_step_accum += 0.6`), falling into tunnels, pouring diagonally off ledges, and spreading up to `4` voxels horizontally to flood excavated shafts.
+- **Water Immersion, Splash & Ripple Effects:**
+  - **Foreground Water Overlay:** Translucent turquoise water veil, animated caustics, and crisp surface foam render **in front of** the miner and submerged entities strictly over `WATER` voxels so submerged parts visibly sit inside the water.
+  - **Entry/Exit Splashes & Bubbles:** Jumping into or leaping out of water spawns velocity-scaled pixel-art water/foam droplets plus procedural splash SFX (`AudioManager.play_water_splash`); swimming emits rising underwater air bubbles.
+  - **Surface Ripples:** Entering, exiting, or moving through water generates expanding pixel-art surface wave ripples clipped to actual `WATER` surface cells.
 - **Surface Prop Collapse Physics:** Undercutting terrain beneath surface props causes **Palm Trees** to tip with angular gravity and shatter into bark/leaves/coconuts, the **Trader Camp** stall to tilt and collapse into timber/awning/coin sparks, **Bushes/Lotus/Cattails/Reeds** to uproot and tumble, and **Open-Sky Surface Torches** to detach and refund `+1 Torch` to inventory.
 - **Debris & Spark Particles:** Up to `750` physics-simulated micro-debris chunks and sparks with gravity (`148`), terrain bounce damping, and settling.
 
@@ -189,6 +193,7 @@ All game logic from the zip (`App.tsx`, `data.ts`, `types.ts`, `world.ts`, `rend
   - `Upgrade/` (`UPGRADES`)
   - `AutoTool/` (`AUTO_TOOLS`)
   - `Tool/` (`HOTBAR_TOOLS`, `TOOL_SPRITES`)
+  - `HudIcon/` (`HUD_ICONS` mapping transparent voxel PNG icons from `src/Assets/Icons/`)
   - `BgmTheme/` (`BGM_THEMES`)
 - `src/Managers/` — Normalized managers extending `BaseManager`:
   - `GameManager.ts` (RAF loop, state machine, camera, input routing, HUD snapshots)

@@ -13,6 +13,7 @@ export class AudioManager extends BaseManager {
   private last_crumble_at = 0;
   private last_avalanche_at = 0;
   private last_water_at = 0;
+  private last_splash_at = 0;
   private last_drone_at = 0;
   private last_collapse_at = 0;
 
@@ -280,6 +281,54 @@ export class AudioManager extends BaseManager {
         gain * 0.42,
         "sine"
       );
+    }
+  }
+
+  public play_water_splash(intensity = 1.0): void {
+    if (this.muted) return;
+    this.unlock();
+    if (!this.ctx || !this.pink_buffer || !this.noise_buffer) return;
+
+    const now = this.ctx.currentTime;
+    if (now - this.last_splash_at < AUDIO_CONFIG.min_gap_splash_sec) return;
+    this.last_splash_at = now;
+
+    const power = Math.max(0.35, Math.min(1.5, intensity));
+
+    // Soft plunging splash body (swept bandpass pink noise)
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.pink_buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.Q.setValueAtTime(1.1, now);
+    filter.frequency.setValueAtTime(1450 + power * 380, now);
+    filter.frequency.exponentialRampToValueAtTime(340, now + 0.24);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.24 * power, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start(now, Math.random() * 0.3, 0.3);
+
+    // Crisp droplet spray shimmer
+    this.trigger_noise_burst(
+      this.noise_buffer,
+      now + 0.012,
+      0.16,
+      2600 + Math.random() * 600,
+      1.6,
+      0.08 * power,
+      "bandpass"
+    );
+
+    // Rising water droplets / bubble bloops
+    const bubbles = power > 0.85 ? 3 : 2;
+    for (let i = 0; i < bubbles; i++) {
+      const t = now + 0.025 + i * (0.042 + Math.random() * 0.02);
+      const base_f = 240 + i * 95 + Math.random() * 70;
+      this.trigger_osc_knock(t, base_f, base_f * 2.1, 0.065, 0.065 * power, "sine");
     }
   }
 

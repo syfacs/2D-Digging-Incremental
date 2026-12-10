@@ -36,19 +36,43 @@ function get_treasure_pixel_rgb(
 }
 
 export class RendererManager extends BaseManager {
+  private bg_off_canvas: HTMLCanvasElement;
+  private bg_off_ctx: CanvasRenderingContext2D;
+  private bg_off_image_data: ImageData | null = null;
+  private bg_off_height = 0;
+
   private off_canvas: HTMLCanvasElement;
   private off_ctx: CanvasRenderingContext2D;
   private off_image_data: ImageData | null = null;
   private off_height = 0;
 
+  private water_off_canvas: HTMLCanvasElement;
+  private water_off_ctx: CanvasRenderingContext2D;
+  private water_off_image_data: ImageData | null = null;
+  private water_off_height = 0;
+
   constructor() {
     super();
+    this.bg_off_canvas = document.createElement("canvas");
+    this.bg_off_canvas.width = WORLD_CONFIG.world_width;
+    this.bg_off_canvas.height = 180;
+    const bg_ctx = this.bg_off_canvas.getContext("2d", { alpha: true });
+    if (!bg_ctx) throw new Error("Failed to create background terrain canvas context");
+    this.bg_off_ctx = bg_ctx;
+
     this.off_canvas = document.createElement("canvas");
     this.off_canvas.width = WORLD_CONFIG.world_width;
     this.off_canvas.height = 180;
     const ctx = this.off_canvas.getContext("2d", { alpha: true });
     if (!ctx) throw new Error("Failed to create offscreen canvas context");
     this.off_ctx = ctx;
+
+    this.water_off_canvas = document.createElement("canvas");
+    this.water_off_canvas.width = WORLD_CONFIG.world_width;
+    this.water_off_canvas.height = 180;
+    const w_ctx = this.water_off_canvas.getContext("2d", { alpha: true });
+    if (!w_ctx) throw new Error("Failed to create water overlay canvas context");
+    this.water_off_ctx = w_ctx;
   }
 
   public render(
@@ -83,13 +107,8 @@ export class RendererManager extends BaseManager {
 
     this.draw_sky_and_parallax(ctx, view_w, view_h, camera, time_sec);
 
-    const surface_screen_y = to_screen_y(WORLD_CONFIG.surface_y);
-    if (surface_screen_y > -360) {
-      this.draw_surface_props(ctx, entities, to_screen_x, to_screen_y, scale, time_sec);
-    }
-
-    this.draw_voxel_terrain(
-      ctx,
+    // Prepare both cavern back-wall/water-bg buffer and solid foreground walls buffer in one pass
+    const terrain_bounds = this.prepare_terrain_buffers(
       world,
       entities,
       player,
@@ -102,6 +121,27 @@ export class RendererManager extends BaseManager {
       time_sec
     );
 
+    // 1. Background cavern back-walls & background water base
+    if (terrain_bounds) {
+      ctx.drawImage(
+        this.bg_off_canvas,
+        0,
+        0,
+        WORLD_CONFIG.world_width,
+        terrain_bounds.rows,
+        terrain_bounds.dest_x,
+        terrain_bounds.dest_y,
+        terrain_bounds.dest_w,
+        terrain_bounds.dest_h
+      );
+    }
+
+    // 2. Surface props, flora, cattails/reeds, and falling physical objects (in front of cavern back-wall, BEHIND solid terrain walls)
+    const surface_screen_y = to_screen_y(WORLD_CONFIG.surface_y);
+    if (surface_screen_y > -360) {
+      this.draw_surface_props(ctx, entities, to_screen_x, to_screen_y, scale, time_sec);
+    }
+
     if (surface_screen_y > -200 && surface_screen_y < view_h + 220) {
       this.draw_oasis_water_details(
         ctx,
@@ -113,7 +153,38 @@ export class RendererManager extends BaseManager {
       );
     }
 
-    this.draw_treasure_glints_and_popped(
+    this.draw_popped_treasures(
+      ctx,
+      world,
+      entities,
+      view_min_y,
+      view_max_y,
+      to_screen_x,
+      to_screen_y,
+      scale
+    );
+
+    this.draw_dynamites(ctx, entities, to_screen_x, to_screen_y, scale, time_sec);
+    this.draw_particles(ctx, entities, to_screen_x, to_screen_y, scale, false);
+    this.draw_water_splash_droplets(ctx, entities, to_screen_x, to_screen_y, scale);
+
+    // 3. Solid foreground terrain walls (occludes all falling props, debris, dynamites, and popped items)
+    if (terrain_bounds) {
+      ctx.drawImage(
+        this.off_canvas,
+        0,
+        0,
+        WORLD_CONFIG.world_width,
+        terrain_bounds.rows,
+        terrain_bounds.dest_x,
+        terrain_bounds.dest_y,
+        terrain_bounds.dest_w,
+        terrain_bounds.dest_h
+      );
+    }
+
+    // 4. Embedded treasure glints, mounted torches, beams, drones & miner
+    this.draw_buried_treasure_glints(
       ctx,
       world,
       entities,
@@ -139,10 +210,34 @@ export class RendererManager extends BaseManager {
     );
 
     this.draw_seismic_beams(ctx, entities, to_screen_x, to_screen_y, scale);
-    this.draw_dynamites(ctx, entities, to_screen_x, to_screen_y, scale, time_sec);
     this.draw_drones(ctx, entities, to_screen_x, to_screen_y, scale, time_sec);
     this.draw_miner(ctx, player, progress, to_screen_x, to_screen_y, scale);
-    this.draw_particles(ctx, entities, to_screen_x, to_screen_y, scale);
+
+    // 5. Foreground translucent water veil rendered IN FRONT of player & submerged entities
+    this.draw_water_foreground_overlay(
+      ctx,
+      world,
+      entities,
+      view_min_y,
+      view_max_y,
+      to_screen_x,
+      to_screen_y,
+      scale,
+      time_sec
+    );
+
+    // 6. Surface ripples, underwater bubbles & bright impact sparks
+    this.draw_water_ripples_and_bubbles(
+      ctx,
+      world,
+      entities,
+      to_screen_x,
+      to_screen_y,
+      scale,
+      time_sec
+    );
+
+    this.draw_particles(ctx, entities, to_screen_x, to_screen_y, scale, true);
     this.draw_seal_banner(
       ctx,
       world,
@@ -157,6 +252,7 @@ export class RendererManager extends BaseManager {
     if (hover_world) {
       this.draw_reticle(
         ctx,
+        entities,
         player,
         hover_world,
         progress,
@@ -554,8 +650,7 @@ export class RendererManager extends BaseManager {
     }
   }
 
-  private draw_voxel_terrain(
-    ctx: CanvasRenderingContext2D,
+  private prepare_terrain_buffers(
     world: VoxelWorldManager,
     entities: EntityManager,
     player: PlayerManager,
@@ -566,11 +661,11 @@ export class RendererManager extends BaseManager {
     to_screen_y: (y: number) => number,
     scale: number,
     time_sec: number
-  ): void {
+  ): { rows: number; dest_x: number; dest_y: number; dest_w: number; dest_h: number } | null {
     const start_y = Math.max(0, Math.floor(view_min_y) - 2);
     const end_y = Math.min(world.height - 1, Math.ceil(view_max_y) + 2);
     const rows = end_y - start_y + 1;
-    if (rows <= 0) return;
+    if (rows <= 0) return null;
 
     if (rows > this.off_height || !this.off_image_data) {
       this.off_height = Math.max(rows + 16, 180);
@@ -580,8 +675,17 @@ export class RendererManager extends BaseManager {
         this.off_height
       );
     }
+    if (rows > this.bg_off_height || !this.bg_off_image_data) {
+      this.bg_off_height = Math.max(rows + 16, 180);
+      this.bg_off_canvas.height = this.bg_off_height;
+      this.bg_off_image_data = this.bg_off_ctx.createImageData(
+        WORLD_CONFIG.world_width,
+        this.bg_off_height
+      );
+    }
 
-    const data = this.off_image_data.data;
+    const solid_data = this.off_image_data.data;
+    const bg_data = this.bg_off_image_data.data;
     const w = world.width;
     const pulse = 0.72 + Math.sin(time_sec * 3.2) * 0.28;
     const lantern_x = player.miner_x;
@@ -602,78 +706,83 @@ export class RendererManager extends BaseManager {
         const m_id = world.mat[i] as MaterialId;
 
         if (m_id === MaterialId.AIR) {
+          solid_data[p_idx + 3] = 0;
           if (y < world.surface_profile[x]) {
-            data[p_idx + 3] = 0;
+            bg_data[p_idx + 3] = 0;
           } else {
             const light = world.light_map[i] / 255;
             const wall_l = Math.max(0.14, light * 0.56);
             const tex = (((x >> 1) + (y >> 1)) & 1) === 0 ? 1.0 : 0.88;
-            data[p_idx] = Math.min(255, Math.floor(bg_tint[0] * wall_l * tex));
-            data[p_idx + 1] = Math.min(255, Math.floor(bg_tint[1] * wall_l * tex));
-            data[p_idx + 2] = Math.min(255, Math.floor(bg_tint[2] * wall_l * tex));
-            data[p_idx + 3] = 255;
+            bg_data[p_idx] = Math.min(255, Math.floor(bg_tint[0] * wall_l * tex));
+            bg_data[p_idx + 1] = Math.min(255, Math.floor(bg_tint[1] * wall_l * tex));
+            bg_data[p_idx + 2] = Math.min(255, Math.floor(bg_tint[2] * wall_l * tex));
+            bg_data[p_idx + 3] = 255;
           }
           continue;
         }
 
         if (m_id === MaterialId.WATER) {
+          solid_data[p_idx + 3] = 0;
+          // Soft background water base behind props/miner; foreground water veil renders after miner
           const is_surface = y > 0 && world.mat[i - w] === MaterialId.AIR;
           const is_subsurface =
             y > 1 && !is_surface && world.mat[i - w * 2] === MaterialId.AIR;
           const raw_light = world.light_map[i] / 255;
           const w_light = Math.min(1, Math.max(0.18, raw_light * 0.85 + 0.15));
-          const wave = Math.sin(x * 0.32 + time_sec * 3.2) * 0.5 + 0.5;
-          const ripple = Math.sin((x + y * 2) * 0.25 - time_sec * 2.2) * 12;
+          const ripple = Math.sin((x + y * 2) * 0.25 - time_sec * 2.2) * 10;
 
           let wr: number;
           let wg: number;
           let wb: number;
           let wa: number;
           if (is_surface) {
-            wr = (172 + wave * 68) * w_light;
-            wg = (244 + wave * 11) * w_light;
-            wb = (238 + wave * 14) * w_light;
-            wa = 242;
+            wr = 92 * w_light;
+            wg = 212 * w_light;
+            wb = 204 * w_light;
+            wa = RENDERER_CONFIG.water_bg_alpha;
           } else if (is_subsurface) {
-            wr = (46 + ripple * 0.4) * w_light;
-            wg = (206 + ripple * 0.6) * w_light;
-            wb = (188 + ripple * 0.5) * w_light;
-            wa = 220;
+            wr = (36 + ripple * 0.35) * w_light;
+            wg = (182 + ripple * 0.5) * w_light;
+            wb = (168 + ripple * 0.45) * w_light;
+            wa = RENDERER_CONFIG.water_bg_alpha;
           } else {
             const depth_shade = Math.max(
-              0.58,
+              0.56,
               1 - Math.max(0, y - WORLD_CONFIG.surface_y) * 0.008
             );
-            wr = (22 + ripple * 0.25) * depth_shade * w_light;
-            wg = (168 + ripple * 0.5) * depth_shade * w_light;
-            wb = (152 + ripple * 0.4) * depth_shade * w_light;
-            wa = 212;
+            wr = (18 + ripple * 0.2) * depth_shade * w_light;
+            wg = (146 + ripple * 0.45) * depth_shade * w_light;
+            wb = (134 + ripple * 0.35) * depth_shade * w_light;
+            wa = RENDERER_CONFIG.water_bg_alpha;
           }
 
           if (y >= world.surface_profile[x]) {
             const wall_l = Math.max(0.12, raw_light * 0.48);
             const alpha_f = wa / 255;
-            data[p_idx] = Math.min(
+            bg_data[p_idx] = Math.min(
               255,
               (wr * alpha_f + bg_tint[0] * wall_l * (1 - alpha_f)) | 0
             );
-            data[p_idx + 1] = Math.min(
+            bg_data[p_idx + 1] = Math.min(
               255,
               (wg * alpha_f + bg_tint[1] * wall_l * (1 - alpha_f)) | 0
             );
-            data[p_idx + 2] = Math.min(
+            bg_data[p_idx + 2] = Math.min(
               255,
               (wb * alpha_f + bg_tint[2] * wall_l * (1 - alpha_f)) | 0
             );
-            data[p_idx + 3] = 255;
+            bg_data[p_idx + 3] = 255;
           } else {
-            data[p_idx] = Math.min(255, wr | 0);
-            data[p_idx + 1] = Math.min(255, wg | 0);
-            data[p_idx + 2] = Math.min(255, wb | 0);
-            data[p_idx + 3] = wa;
+            bg_data[p_idx] = Math.min(255, wr | 0);
+            bg_data[p_idx + 1] = Math.min(255, wg | 0);
+            bg_data[p_idx + 2] = Math.min(255, wb | 0);
+            bg_data[p_idx + 3] = wa;
           }
           continue;
         }
+
+        // Solid foreground terrain wall (transparent in bg buffer, opaque in solid buffer)
+        bg_data[p_idx + 3] = 0;
 
         const def = MATERIALS[m_id];
         let r: number;
@@ -785,13 +894,22 @@ export class RendererManager extends BaseManager {
         const raw_light = world.light_map[i] / 255;
         const light = raw_light * raw_light * 0.35 + raw_light * 0.65;
 
-        data[p_idx] = Math.min(255, (r * light) | 0);
-        data[p_idx + 1] = Math.min(255, (g * light) | 0);
-        data[p_idx + 2] = Math.min(255, (b * light) | 0);
-        data[p_idx + 3] = 255;
+        solid_data[p_idx] = Math.min(255, (r * light) | 0);
+        solid_data[p_idx + 1] = Math.min(255, (g * light) | 0);
+        solid_data[p_idx + 2] = Math.min(255, (b * light) | 0);
+        solid_data[p_idx + 3] = 255;
       }
     }
 
+    this.bg_off_ctx.putImageData(
+      this.bg_off_image_data,
+      0,
+      0,
+      0,
+      0,
+      WORLD_CONFIG.world_width,
+      rows
+    );
     this.off_ctx.putImageData(
       this.off_image_data,
       0,
@@ -802,22 +920,13 @@ export class RendererManager extends BaseManager {
       rows
     );
 
-    const dest_x = Math.floor(to_screen_x(0));
-    const dest_y = Math.floor(to_screen_y(start_y));
-    const dest_w = Math.ceil(WORLD_CONFIG.world_width * scale);
-    const dest_h = Math.ceil(rows * scale);
-
-    ctx.drawImage(
-      this.off_canvas,
-      0,
-      0,
-      WORLD_CONFIG.world_width,
+    return {
       rows,
-      dest_x,
-      dest_y,
-      dest_w,
-      dest_h
-    );
+      dest_x: Math.floor(to_screen_x(0)),
+      dest_y: Math.floor(to_screen_y(start_y)),
+      dest_w: Math.ceil(WORLD_CONFIG.world_width * scale),
+      dest_h: Math.ceil(rows * scale),
+    };
   }
 
   private draw_oasis_water_details(
@@ -866,7 +975,50 @@ export class RendererManager extends BaseManager {
     }
   }
 
-  private draw_treasure_glints_and_popped(
+  private draw_popped_treasures(
+    ctx: CanvasRenderingContext2D,
+    world: VoxelWorldManager,
+    entities: EntityManager,
+    view_min_y: number,
+    view_max_y: number,
+    to_screen_x: (x: number) => number,
+    to_screen_y: (y: number) => number,
+    scale: number
+  ): void {
+    for (const tr of entities.treasures) {
+      if (tr.state !== "popped") continue;
+      if (tr.py < view_min_y - 12 || tr.py > view_max_y + 12) continue;
+
+      const def = TREASURE_BY_ID[tr.def_id];
+      if (!def) continue;
+
+      const cx = Math.floor(tr.px);
+      const cy = Math.floor(tr.py);
+      const local_light = world.in_bounds(cx, cy)
+        ? world.light_map[world.idx(cx, cy)] / 255
+        : 1;
+      if (local_light < 0.08) continue;
+
+      const sx = Math.round(to_screen_x(tr.px - tr.width * 0.5));
+      const sy = Math.round(to_screen_y(tr.py - tr.height * 0.5));
+      const pix = Math.max(2, Math.round(scale * 0.96));
+
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0.25, local_light * 1.1));
+      for (let r = 0; r < def.sprite.length; r++) {
+        const row = def.sprite[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (ch === ".") continue;
+          ctx.fillStyle = def.palette[ch] ?? "#ffffff";
+          ctx.fillRect(sx + c * pix, sy + r * pix, pix, pix);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  private draw_buried_treasure_glints(
     ctx: CanvasRenderingContext2D,
     world: VoxelWorldManager,
     entities: EntityManager,
@@ -885,59 +1037,33 @@ export class RendererManager extends BaseManager {
     const lantern_r_sq = lantern_r * lantern_r;
 
     for (const tr of entities.treasures) {
-      if (tr.state === "collected") continue;
+      if (tr.state !== "buried") continue;
       if (tr.py < view_min_y - 12 || tr.py > view_max_y + 12) continue;
 
       const def = TREASURE_BY_ID[tr.def_id];
       if (!def) continue;
 
-      if (tr.state === "buried") {
-        const dx_l = tr.px - lantern_x;
-        const dy_l = tr.py - lantern_y;
-        if (dx_l * dx_l + dy_l * dy_l > lantern_r_sq) continue;
+      const dx_l = tr.px - lantern_x;
+      const dy_l = tr.py - lantern_y;
+      if (dx_l * dx_l + dy_l * dy_l > lantern_r_sq) continue;
 
-        const cx = Math.floor(tr.px);
-        const cy = Math.floor(tr.py);
-        const light = world.in_bounds(cx, cy)
-          ? world.light_map[world.idx(cx, cy)]
-          : 0;
-        if (light < RENDERER_CONFIG.treasure_glint_min_light) continue;
+      const cx = Math.floor(tr.px);
+      const cy = Math.floor(tr.py);
+      const light = world.in_bounds(cx, cy)
+        ? world.light_map[world.idx(cx, cy)]
+        : 0;
+      if (light < RENDERER_CONFIG.treasure_glint_min_light) continue;
 
-        const sparkle = Math.sin(time_sec * 3.8 + tr.glint_phase);
-        if (sparkle > 0.7) {
-          const sx = Math.round(to_screen_x(tr.x + tr.width * 0.4));
-          const sy = Math.round(to_screen_y(tr.y + tr.height * 0.35));
-          const sz = Math.max(1, Math.round(scale * 0.55 * ((sparkle - 0.7) / 0.3)));
-          ctx.fillStyle = def.glint_color;
-          ctx.fillRect(sx - sz * 2, sy - 1, sz * 4 + 1, 2);
-          ctx.fillRect(sx - 1, sy - sz * 2, 2, sz * 4 + 1);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(sx - 1, sy - 1, 2, 2);
-        }
-      } else if (tr.state === "popped") {
-        const cx = Math.floor(tr.px);
-        const cy = Math.floor(tr.py);
-        const local_light = world.in_bounds(cx, cy)
-          ? world.light_map[world.idx(cx, cy)] / 255
-          : 1;
-        if (local_light < 0.08) continue;
-
-        const sx = Math.round(to_screen_x(tr.px - tr.width * 0.5));
-        const sy = Math.round(to_screen_y(tr.py - tr.height * 0.5));
-        const pix = Math.max(2, Math.round(scale * 0.96));
-
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, Math.max(0.25, local_light * 1.1));
-        for (let r = 0; r < def.sprite.length; r++) {
-          const row = def.sprite[r];
-          for (let c = 0; c < row.length; c++) {
-            const ch = row[c];
-            if (ch === ".") continue;
-            ctx.fillStyle = def.palette[ch] ?? "#ffffff";
-            ctx.fillRect(sx + c * pix, sy + r * pix, pix, pix);
-          }
-        }
-        ctx.restore();
+      const sparkle = Math.sin(time_sec * 3.8 + tr.glint_phase);
+      if (sparkle > 0.7) {
+        const sx = Math.round(to_screen_x(tr.x + tr.width * 0.4));
+        const sy = Math.round(to_screen_y(tr.y + tr.height * 0.35));
+        const sz = Math.max(1, Math.round(scale * 0.55 * ((sparkle - 0.7) / 0.3)));
+        ctx.fillStyle = def.glint_color;
+        ctx.fillRect(sx - sz * 2, sy - 1, sz * 4 + 1, 2);
+        ctx.fillRect(sx - 1, sy - sz * 2, 2, sz * 4 + 1);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(sx - 1, sy - 1, 2, 2);
       }
     }
   }
@@ -1279,14 +1405,292 @@ export class RendererManager extends BaseManager {
     ctx.restore();
   }
 
-  private draw_particles(
+  private draw_water_foreground_overlay(
+    ctx: CanvasRenderingContext2D,
+    world: VoxelWorldManager,
+    entities: EntityManager,
+    view_min_y: number,
+    view_max_y: number,
+    to_screen_x: (x: number) => number,
+    to_screen_y: (y: number) => number,
+    scale: number,
+    time_sec: number
+  ): void {
+    const start_y = Math.max(0, Math.floor(view_min_y) - 2);
+    const end_y = Math.min(world.height - 1, Math.ceil(view_max_y) + 2);
+    const rows = end_y - start_y + 1;
+    if (rows <= 0) return;
+
+    if (rows > this.water_off_height || !this.water_off_image_data) {
+      this.water_off_height = Math.max(rows + 16, 180);
+      this.water_off_canvas.height = this.water_off_height;
+      this.water_off_image_data = this.water_off_ctx.createImageData(
+        WORLD_CONFIG.world_width,
+        this.water_off_height
+      );
+    }
+
+    const data = this.water_off_image_data.data;
+    const w = world.width;
+    const ripples = entities.water_ripples;
+    let has_water = false;
+
+    for (let ry = 0; ry < rows; ry++) {
+      const y = start_y + ry;
+      const row_off = y * w;
+      const out_row_off = ry * w * 4;
+
+      for (let x = 0; x < w; x++) {
+        const i = row_off + x;
+        const p_idx = out_row_off + x * 4;
+
+        if (world.mat[i] !== MaterialId.WATER) {
+          data[p_idx + 3] = 0;
+          continue;
+        }
+
+        has_water = true;
+        const is_surface = y > 0 && world.mat[i - w] === MaterialId.AIR;
+        const is_subsurface =
+          y > 1 && !is_surface && world.mat[i - w * 2] === MaterialId.AIR;
+        const raw_light = world.light_map[i] / 255;
+        const w_light = Math.min(1, Math.max(0.22, raw_light * 0.82 + 0.18));
+
+        if (is_surface) {
+          let ripple_boost = 0;
+          for (let r_i = 0; r_i < ripples.length; r_i++) {
+            const rp = ripples[r_i];
+            if (Math.abs(y - rp.surface_y) > 2) continue;
+            const t = rp.age / rp.max_age;
+            const cur_r = 1 + t * rp.max_radius;
+            const dx = Math.abs(x - rp.x);
+            const crest = Math.exp(-Math.pow((dx - cur_r) * 0.85, 2));
+            const trail = Math.exp(-Math.pow((dx - cur_r * 0.55) * 0.95, 2)) * 0.55;
+            ripple_boost = Math.max(
+              ripple_boost,
+              (crest + trail) * (1 - t) * rp.strength
+            );
+          }
+
+          const wave = Math.sin(x * 0.34 + time_sec * 3.4) * 0.5 + 0.5;
+          const foam = Math.min(1, wave * 0.65 + ripple_boost * 0.95);
+          data[p_idx] = Math.min(255, ((175 + foam * 80) * w_light) | 0);
+          data[p_idx + 1] = Math.min(255, ((242 + foam * 13) * w_light) | 0);
+          data[p_idx + 2] = Math.min(255, ((238 + foam * 17) * w_light) | 0);
+          data[p_idx + 3] = Math.min(
+            245,
+            (RENDERER_CONFIG.water_fg_surface_alpha + ripple_boost * 48) | 0
+          );
+        } else {
+          // Animated diagonal light-caustic shimmer in front of submerged player
+          const caustic =
+            Math.sin(x * 0.28 + y * 0.42 - time_sec * 2.8) * 0.5 +
+            Math.sin(x * 0.16 - y * 0.3 + time_sec * 1.9) * 0.5;
+          const shimmer = caustic > 0.45 ? (caustic - 0.45) * 44 : 0;
+
+          if (is_subsurface) {
+            data[p_idx] = Math.min(255, ((58 + shimmer) * w_light) | 0);
+            data[p_idx + 1] = Math.min(255, ((218 + shimmer * 0.8) * w_light) | 0);
+            data[p_idx + 2] = Math.min(255, ((204 + shimmer * 0.8) * w_light) | 0);
+            data[p_idx + 3] = RENDERER_CONFIG.water_fg_subsurface_alpha;
+          } else {
+            const depth_shade = Math.max(
+              0.62,
+              1 - Math.max(0, y - WORLD_CONFIG.surface_y) * 0.007
+            );
+            data[p_idx] = Math.min(255, ((26 + shimmer * 0.7) * depth_shade * w_light) | 0);
+            data[p_idx + 1] = Math.min(
+              255,
+              ((182 + shimmer * 0.7) * depth_shade * w_light) | 0
+            );
+            data[p_idx + 2] = Math.min(
+              255,
+              ((168 + shimmer * 0.7) * depth_shade * w_light) | 0
+            );
+            data[p_idx + 3] = RENDERER_CONFIG.water_fg_deep_alpha;
+          }
+        }
+      }
+    }
+
+    if (!has_water) return;
+
+    this.water_off_ctx.putImageData(
+      this.water_off_image_data,
+      0,
+      0,
+      0,
+      0,
+      WORLD_CONFIG.world_width,
+      rows
+    );
+
+    const dest_x = Math.floor(to_screen_x(0));
+    const dest_y = Math.floor(to_screen_y(start_y));
+    const dest_w = Math.ceil(WORLD_CONFIG.world_width * scale);
+    const dest_h = Math.ceil(rows * scale);
+
+    ctx.drawImage(
+      this.water_off_canvas,
+      0,
+      0,
+      WORLD_CONFIG.world_width,
+      rows,
+      dest_x,
+      dest_y,
+      dest_w,
+      dest_h
+    );
+  }
+
+  private draw_water_splash_droplets(
     ctx: CanvasRenderingContext2D,
     entities: EntityManager,
     to_screen_x: (x: number) => number,
     to_screen_y: (y: number) => number,
     scale: number
   ): void {
+    for (const d of entities.water_droplets) {
+      if (d.kind === "bubble") continue;
+      const t = d.age / d.max_age;
+      const alpha = t > 0.65 ? Math.max(0, 1 - (t - 0.65) / 0.35) : 1;
+      const sx = Math.round(to_screen_x(d.x));
+      const sy = Math.round(to_screen_y(d.y));
+      const sz = Math.max(2, Math.round(d.size * scale));
+
+      if (d.kind === "foam") {
+        ctx.fillStyle = `rgba(236, 254, 255, ${(alpha * 0.94).toFixed(2)})`;
+        ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+      } else {
+        ctx.fillStyle = `rgba(72, 232, 218, ${(alpha * 0.9).toFixed(2)})`;
+        ctx.fillRect(sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+        ctx.fillStyle = `rgba(218, 255, 252, ${(alpha * 0.78).toFixed(2)})`;
+        ctx.fillRect(
+          sx - sz * 0.5,
+          sy - sz * 0.5,
+          Math.max(1, Math.floor(sz * 0.5)),
+          Math.max(1, Math.floor(sz * 0.5))
+        );
+      }
+    }
+  }
+
+  private draw_water_ripples_and_bubbles(
+    ctx: CanvasRenderingContext2D,
+    world: VoxelWorldManager,
+    entities: EntityManager,
+    to_screen_x: (x: number) => number,
+    to_screen_y: (y: number) => number,
+    scale: number,
+    time_sec: number
+  ): void {
+    // 1. Expanding pixel-art surface wave ripples (clipped to actual WATER cells)
+    for (const rp of entities.water_ripples) {
+      const t = rp.age / rp.max_age;
+      const alpha = Math.max(0, (1 - t) * (1 - t * 0.35));
+      if (alpha <= 0.02) continue;
+
+      const cur_r = 1 + t * rp.max_radius;
+      const inner_r = cur_r * 0.56;
+      const sy = Math.floor(rp.surface_y);
+      const lift_px = Math.max(1, Math.round(scale * (0.45 + rp.strength * 0.45) * (1 - t)));
+      const pix = Math.max(2, Math.round(scale));
+
+      for (const side of [-1, 1]) {
+        const wx = Math.round(rp.x + side * cur_r);
+        if (world.is_water(wx, sy) && !world.is_water(wx, sy - 1)) {
+          const sx = Math.round(to_screen_x(wx));
+          const screen_y = Math.round(to_screen_y(sy));
+          ctx.fillStyle = `rgba(236, 254, 255, ${(alpha * 0.92).toFixed(2)})`;
+          ctx.fillRect(sx, screen_y - lift_px, pix * 2, Math.max(2, Math.round(scale * 0.55)));
+          ctx.fillStyle = `rgba(125, 249, 236, ${(alpha * 0.62).toFixed(2)})`;
+          ctx.fillRect(
+            sx - side * pix,
+            screen_y + Math.round(scale * 0.35),
+            pix * 2,
+            Math.max(2, Math.round(scale * 0.45))
+          );
+        }
+
+        if (inner_r >= 1.5) {
+          const ix = Math.round(rp.x + side * inner_r);
+          if (world.is_water(ix, sy) && !world.is_water(ix, sy - 1)) {
+            const sx = Math.round(to_screen_x(ix));
+            const screen_y = Math.round(to_screen_y(sy));
+            ctx.fillStyle = `rgba(207, 250, 254, ${(alpha * 0.65).toFixed(2)})`;
+            ctx.fillRect(
+              sx,
+              screen_y - Math.max(1, Math.round(lift_px * 0.55)),
+              pix,
+              Math.max(2, Math.round(scale * 0.4))
+            );
+          }
+        }
+      }
+
+      const ring_w = cur_r * scale * 1.4;
+      const ring_h = Math.max(2, scale * 0.45);
+      const cx_grid = Math.round(rp.x);
+      if (world.is_water(cx_grid, sy)) {
+        let min_wx = cx_grid;
+        let max_wx = cx_grid;
+        const max_scan = Math.ceil(cur_r) + 2;
+        while (min_wx > cx_grid - max_scan && world.is_water(min_wx - 1, sy)) {
+          min_wx--;
+        }
+        while (max_wx < cx_grid + max_scan && world.is_water(max_wx + 1, sy)) {
+          max_wx++;
+        }
+        const clip_x = to_screen_x(min_wx);
+        const clip_w = (max_wx - min_wx + 1) * scale;
+        const cx_px = Math.round(to_screen_x(rp.x));
+        const cy_px = Math.round(to_screen_y(sy + 0.85));
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(clip_x, cy_px - ring_h - 4, clip_w, ring_h * 2 + 8);
+        ctx.clip();
+        ctx.strokeStyle = `rgba(224, 252, 255, ${(alpha * 0.52).toFixed(2)})`;
+        ctx.lineWidth = Math.max(1.5, scale * 0.28);
+        ctx.beginPath();
+        ctx.ellipse(cx_px, cy_px, ring_w * 0.5, ring_h, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 2. Rising underwater air bubbles (only inside WATER)
+    for (const d of entities.water_droplets) {
+      if (d.kind !== "bubble") continue;
+      const t = d.age / d.max_age;
+      const alpha = t > 0.65 ? Math.max(0, 1 - (t - 0.65) / 0.35) : 1;
+      const sx = Math.round(to_screen_x(d.x));
+      const sy = Math.round(to_screen_y(d.y));
+      const sz = Math.max(2, Math.round(d.size * scale));
+
+      const pulse = 0.85 + Math.sin(time_sec * 10 + d.x) * 0.15;
+      const bsz = Math.max(2, Math.round(sz * pulse));
+      ctx.fillStyle = `rgba(186, 248, 246, ${(alpha * 0.52).toFixed(2)})`;
+      ctx.fillRect(sx - bsz * 0.5, sy - bsz * 0.5, bsz, bsz);
+      ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.88).toFixed(2)})`;
+      ctx.fillRect(
+        sx - bsz * 0.5,
+        sy - bsz * 0.5,
+        Math.max(1, Math.floor(bsz * 0.45)),
+        Math.max(1, Math.floor(bsz * 0.45))
+      );
+    }
+  }
+
+  private draw_particles(
+    ctx: CanvasRenderingContext2D,
+    entities: EntityManager,
+    to_screen_x: (x: number) => number,
+    to_screen_y: (y: number) => number,
+    scale: number,
+    sparks_only: boolean
+  ): void {
     for (const p of entities.particles) {
+      if (p.is_spark !== sparks_only) continue;
       const alpha =
         p.life > p.max_life * 0.68
           ? Math.max(0, 1 - (p.life - p.max_life * 0.68) / (p.max_life * 0.32))
@@ -1336,6 +1740,7 @@ export class RendererManager extends BaseManager {
 
   private draw_reticle(
     ctx: CanvasRenderingContext2D,
+    entities: EntityManager,
     player: PlayerManager,
     hover: { x: number; y: number },
     progress: PlayerProgress,
@@ -1366,9 +1771,15 @@ export class RendererManager extends BaseManager {
 
     ctx.save();
     if (tool === "torch") {
-      ctx.strokeStyle = in_reach
-        ? "rgba(253, 224, 71, 0.85)"
-        : "rgba(253, 224, 71, 0.38)";
+      const can_place = entities.can_place_torch(target_x, target_y);
+      if (can_place) {
+        ctx.strokeStyle = in_reach
+          ? "rgba(253, 224, 71, 0.9)"
+          : "rgba(253, 224, 71, 0.45)";
+      } else {
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.78)";
+        ctx.setLineDash([4, 3]);
+      }
       ctx.lineWidth = 2;
       ctx.strokeRect(sx - scale * 1.5, sy - scale * 1.5, scale * 3, scale * 3);
     } else if (tool === "dynamite") {

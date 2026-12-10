@@ -1,5 +1,5 @@
 export const AUDIO_CONFIG = {
-  bgm_master_volume: 0.135,
+  bgm_master_volume: 0.2,
   bgm_scheduler_interval_ms: 60,
   bgm_lookahead_sec: 0.2,
   bgm_fade_out_sec: 0.55,
@@ -12,6 +12,7 @@ export const AUDIO_CONFIG = {
   min_gap_drone_sec: 0.16,
   min_gap_avalanche_sec: 0.085,
   min_gap_water_sec: 0.16,
+  min_gap_splash_sec: 0.14,
   min_gap_collapse_heavy_sec: 0.045,
   min_gap_collapse_light_sec: 0.075,
 };

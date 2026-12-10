@@ -1,18 +1,9 @@
 import React from "react";
-import {
-  ArrowUp,
-  Backpack,
-  Layers,
-  Sparkles,
-  Volume2,
-  VolumeX,
-  Wrench,
-} from "lucide-react";
 import { format_coins, get_hardness_tag } from "../Core/Format";
 import { ActiveToolId, DrawerTab, HudSnapshot } from "../Core/Types";
 import { build_layers } from "../Data/Layer";
 import { HOTBAR_TOOLS, TOOL_SPRITES } from "../Data/Tool";
-import { PixelSprite } from "./PixelSprite";
+import { PixelSprite, VoxelIcon } from "./PixelSprite";
 
 interface HudOverlayProps {
   hud: HudSnapshot;
@@ -156,7 +147,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             }`}
             title="Open Satchel & Field Guide"
           >
-            <Backpack className="w-4 h-4 shrink-0" />
+            <VoxelIcon icon_key="backpack" size={22} />
             <span className="font-mono-num">
               {hud.satchel_count}/{hud.satchel_capacity}
             </span>
@@ -171,7 +162,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             }`}
             title="Stat Upgrades"
           >
-            <Sparkles className="w-4 h-4 shrink-0" />
+            <VoxelIcon icon_key="upgrades" size={22} />
             <span className="hidden lg:inline">Upgrades</span>
           </button>
 
@@ -184,7 +175,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             }`}
             title="Auto-Diggers & Tools"
           >
-            <Wrench className="w-4 h-4 shrink-0" />
+            <VoxelIcon icon_key="tools" size={22} />
             <span className="hidden lg:inline">Tools</span>
           </button>
 
@@ -197,32 +188,31 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             }`}
             title="Unlock Deeper Earth Layers"
           >
-            <Layers className="w-4 h-4 shrink-0" />
+            <VoxelIcon icon_key="layers" size={22} />
             <span className="hidden lg:inline">Layers</span>
           </button>
 
           {hud.current_depth_meters > 8 && (
             <button
               onClick={on_return_surface}
-              className="rpg-btn-slate h-10 w-9 rounded flex items-center justify-center cursor-pointer shrink-0"
+              className="rpg-btn-slate h-10 w-10 rounded flex items-center justify-center cursor-pointer shrink-0"
               title="Return to Oasis Surface"
               aria-label="Return to Oasis Surface"
             >
-              <ArrowUp className="w-4 h-4" />
+              <VoxelIcon icon_key="surface_up" size={22} />
             </button>
           )}
 
           <button
             onClick={on_toggle_mute}
-            className="rpg-btn-slate h-10 w-9 rounded flex items-center justify-center cursor-pointer shrink-0"
+            className="rpg-btn-slate h-10 w-10 rounded flex items-center justify-center cursor-pointer shrink-0"
             title={hud.muted ? "Unmute Sound" : "Mute Sound"}
             aria-label={hud.muted ? "Unmute Sound" : "Mute Sound"}
           >
-            {hud.muted ? (
-              <VolumeX className="w-4 h-4 text-[#f87171]" />
-            ) : (
-              <Volume2 className="w-4 h-4" />
-            )}
+            <VoxelIcon
+              icon_key={hud.muted ? "sound_off" : "sound_on"}
+              size={22}
+            />
           </button>
         </div>
       </div>

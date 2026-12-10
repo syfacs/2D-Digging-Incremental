@@ -173,6 +173,26 @@ export interface SeismicBeamFx {
   max_age: number;
 }
 
+export interface WaterRipple {
+  x: number;
+  surface_y: number;
+  age: number;
+  max_age: number;
+  max_radius: number;
+  strength: number;
+}
+
+export interface WaterDroplet {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  age: number;
+  max_age: number;
+  kind: "splash" | "foam" | "bubble";
+}
+
 export interface PalmTreeProp {
   x: number;
   base_y: number;
@@ -220,6 +240,22 @@ export type ToolSpriteKey =
   | "coin"
   | "drone"
   | "beam";
+
+export type HudIconKey =
+  | "backpack"
+  | "upgrades"
+  | "tools"
+  | "layers"
+  | "surface_up"
+  | "sound_on"
+  | "sound_off";
+
+export interface HudIconDef extends Record<string, unknown> {
+  key: HudIconKey;
+  src: string;
+  alt: string;
+  default_size: number;
+}
 
 export interface SpriteAssetDef extends Record<string, unknown> {
   sprite: string[];

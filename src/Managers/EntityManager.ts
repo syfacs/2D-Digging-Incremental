@@ -7,6 +7,7 @@ import {
   get_sell_multiplier,
 } from "../Configs/Economy";
 import { PLAYER_CONFIG } from "../Configs/Player";
+import { RENDERER_CONFIG } from "../Configs/Renderer";
 import { WORLD_CONFIG } from "../Configs/World";
 import { BaseManager } from "../Core/BaseManager";
 import { hex_to_rgb } from "../Core/Format";
@@ -25,6 +26,8 @@ import {
   TorchEntity,
   TraderCampProp,
   TreasureDef,
+  WaterDroplet,
+  WaterRipple,
 } from "../Core/Types";
 import { RARITIES } from "../Data/Rarity";
 import { TREASURES, TREASURE_BY_ID } from "../Data/Treasure";
@@ -39,6 +42,8 @@ export class EntityManager extends BaseManager {
   public dynamites: DynamiteEntity[] = [];
   public drones: AutoDiggerEntity[] = [];
   public seismic_beams: SeismicBeamFx[] = [];
+  public water_ripples: WaterRipple[] = [];
+  public water_droplets: WaterDroplet[] = [];
   public palms: PalmTreeProp[] = [];
   public flora: SurfaceFloraProp[] = [];
   public camp: TraderCampProp = {
@@ -74,6 +79,8 @@ export class EntityManager extends BaseManager {
     this.torches = [];
     this.dynamites = [];
     this.seismic_beams = [];
+    this.water_ripples = [];
+    this.water_droplets = [];
     this.palms = [];
     this.flora = [];
     this.next_treasure_uid = 1;
@@ -419,15 +426,42 @@ export class EntityManager extends BaseManager {
     return true;
   }
 
-  public place_torch(
-    vx: number,
-    vy: number,
-    progress: PlayerProgress
-  ): boolean {
-    if (progress.torch_count <= 0) return false;
+  public has_torch_support(x: number, y: number): boolean {
+    // Underground cavern background wall (Terraria-style back-wall mounting)
+    if (y >= this.world.surface_profile[x]) {
+      return true;
+    }
+
+    // Surface ground directly beneath handle (y+1 or y+2 through open air)
+    const on_ground =
+      this.world.is_solid(x, y + 1) ||
+      (this.world.mat[this.world.idx(x, y + 1)] === MaterialId.AIR &&
+        this.world.is_solid(x, y + 2));
+
+    // Solid side wall directly beside the torch handle (left or right)
+    const on_side_wall =
+      this.world.is_solid(x - 1, y) ||
+      this.world.is_solid(x + 1, y) ||
+      this.world.is_solid(x - 1, y + 1) ||
+      this.world.is_solid(x + 1, y + 1);
+
+    return on_ground || on_side_wall;
+  }
+
+  public can_place_torch(vx: number, vy: number): boolean {
     const x = Math.round(vx);
     const y = Math.round(vy);
-    if (!this.world.in_bounds(x, y)) return false;
+    if (!this.world.in_bounds(x, y) || y < 1 || y >= this.world.height - 2) {
+      return false;
+    }
+
+    // Must be open AIR (never inside solid blocks or water) and flame cell above must also be AIR
+    if (
+      this.world.mat[this.world.idx(x, y)] !== MaterialId.AIR ||
+      this.world.mat[this.world.idx(x, y - 1)] !== MaterialId.AIR
+    ) {
+      return false;
+    }
 
     if (
       this.torches.some(
@@ -437,17 +471,18 @@ export class EntityManager extends BaseManager {
       return false;
     }
 
-    if (y <= this.world.surface_profile[x] + 1) {
-      const has_support =
-        this.world.is_solid(x, y) ||
-        this.world.is_solid(x, y + 1) ||
-        this.world.is_solid(x, y + 2) ||
-        this.world.is_solid(x - 1, y) ||
-        this.world.is_solid(x + 1, y) ||
-        this.world.is_solid(x - 1, y + 1) ||
-        this.world.is_solid(x + 1, y + 1);
-      if (!has_support) return false;
-    }
+    return this.has_torch_support(x, y);
+  }
+
+  public place_torch(
+    vx: number,
+    vy: number,
+    progress: PlayerProgress
+  ): boolean {
+    if (progress.torch_count <= 0) return false;
+    const x = Math.round(vx);
+    const y = Math.round(vy);
+    if (!this.can_place_torch(x, y)) return false;
 
     progress.torch_count -= 1;
     this.torches.push({ x, y, phase: Math.random() * Math.PI * 2 });
@@ -515,6 +550,69 @@ export class EntityManager extends BaseManager {
     return this.floating_texts.some((f) => f.text.includes("Seal Locked"));
   }
 
+  public spawn_water_ripple(
+    x: number,
+    surface_y: number,
+    strength = 1.0
+  ): void {
+    const clamped = Math.max(0.25, Math.min(1.6, strength));
+    this.water_ripples.push({
+      x,
+      surface_y,
+      age: 0,
+      max_age: 0.72 + clamped * 0.45,
+      max_radius: 9 + clamped * 11,
+      strength: clamped,
+    });
+    if (this.water_ripples.length > RENDERER_CONFIG.max_water_ripples) {
+      this.water_ripples.shift();
+    }
+  }
+
+  public spawn_water_splash(
+    x: number,
+    surface_y: number,
+    intensity = 1.0
+  ): void {
+    const clamped = Math.max(0.35, Math.min(1.6, intensity));
+    this.spawn_water_ripple(x, surface_y, clamped);
+
+    const drop_count = Math.round(10 + clamped * 12);
+    for (let i = 0; i < drop_count; i++) {
+      if (this.water_droplets.length >= RENDERER_CONFIG.max_water_droplets) {
+        this.water_droplets.shift();
+      }
+      const spread = (Math.random() - 0.5) * 2;
+      const is_foam = i % 3 === 0;
+      this.water_droplets.push({
+        x: x + spread * 2.2,
+        y: surface_y - 0.25,
+        vx: spread * (16 + Math.random() * 20) * (0.7 + clamped * 0.45),
+        vy: -(24 + Math.random() * 34) * (0.65 + clamped * 0.45),
+        size: is_foam ? 1.15 : 0.85 + Math.random() * 0.55,
+        age: 0,
+        max_age: 0.42 + Math.random() * 0.36,
+        kind: is_foam ? "foam" : "splash",
+      });
+    }
+  }
+
+  public spawn_water_bubble(x: number, y: number): void {
+    if (this.water_droplets.length >= RENDERER_CONFIG.max_water_droplets) {
+      this.water_droplets.shift();
+    }
+    this.water_droplets.push({
+      x: x + (Math.random() - 0.5) * 2.2,
+      y,
+      vx: (Math.random() - 0.5) * 4,
+      vy: -(10 + Math.random() * 8),
+      size: 0.75 + Math.random() * 0.45,
+      age: 0,
+      max_age: 0.9 + Math.random() * 0.65,
+      kind: "bubble",
+    });
+  }
+
   public step_all(
     dt: number,
     progress: PlayerProgress,
@@ -525,6 +623,7 @@ export class EntityManager extends BaseManager {
 
     this.step_surface_props(dt, progress, miner_x);
     this.step_particles(dt);
+    this.step_water_effects(dt);
     this.step_popped_treasures(dt, progress, miner_x, miner_y);
     this.step_dynamites(dt, progress);
     this.sync_drones(progress.auto_tools.mole_drone, miner_x, miner_y);
@@ -820,28 +919,20 @@ export class EntityManager extends BaseManager {
     for (let i = this.torches.length - 1; i >= 0; i--) {
       const t = this.torches[i];
       const tx = Math.max(0, Math.min(this.world.width - 1, Math.round(t.x)));
-      const ty = Math.round(t.y);
-      if (ty <= this.world.surface_profile[tx] + 1) {
-        const supported =
-          this.world.is_solid(tx, ty) ||
-          this.world.is_solid(tx, ty + 1) ||
-          this.world.is_solid(tx, ty + 2) ||
-          this.world.is_solid(tx - 1, ty) ||
-          this.world.is_solid(tx + 1, ty) ||
-          this.world.is_solid(tx - 1, ty + 1) ||
-          this.world.is_solid(tx + 1, ty + 1);
-        if (!supported) {
-          this.torches.splice(i, 1);
-          progress.torch_count += 1;
-          this.audio.play_wood_collapse(false);
-          for (let k = 0; k < 4; k++) {
-            this.spawn_debris(t.x, t.y, 133, 80, 36, false, 0.8);
-          }
-          for (let k = 0; k < 5; k++) {
-            this.spawn_debris(t.x, t.y - 1.5, 253, 186, 60, true, 0.9);
-          }
-          this.add_floating_text(t.x, t.y - 3, "+1 Torch", undefined, "#fde047");
+      const ty = Math.max(1, Math.min(this.world.height - 3, Math.round(t.y)));
+      const in_open_air = this.world.mat[this.world.idx(tx, ty)] === MaterialId.AIR;
+      const supported = in_open_air && this.has_torch_support(tx, ty);
+      if (!supported) {
+        this.torches.splice(i, 1);
+        progress.torch_count += 1;
+        this.audio.play_wood_collapse(false);
+        for (let k = 0; k < 4; k++) {
+          this.spawn_debris(t.x, t.y, 133, 80, 36, false, 0.8);
         }
+        for (let k = 0; k < 5; k++) {
+          this.spawn_debris(t.x, t.y - 1.5, 253, 186, 60, true, 0.9);
+        }
+        this.add_floating_text(t.x, t.y - 3, "+1 Torch", undefined, "#fde047");
       }
     }
   }
@@ -1193,5 +1284,53 @@ export class EntityManager extends BaseManager {
     });
     this.audio.play_seismic_beam();
     this.world.camera_shake = Math.max(this.world.camera_shake, 2.5);
+  }
+
+  private step_water_effects(dt: number): void {
+    for (let i = this.water_ripples.length - 1; i >= 0; i--) {
+      const r = this.water_ripples[i];
+      r.age += dt;
+      if (r.age >= r.max_age) {
+        this.water_ripples.splice(i, 1);
+      }
+    }
+
+    for (let i = this.water_droplets.length - 1; i >= 0; i--) {
+      const d = this.water_droplets[i];
+      d.age += dt;
+      if (d.age >= d.max_age) {
+        this.water_droplets.splice(i, 1);
+        continue;
+      }
+
+      if (d.kind === "bubble") {
+        d.x += (d.vx + Math.sin(d.age * 9 + i) * 3.5) * dt;
+        d.y += d.vy * dt;
+        const gx = Math.floor(d.x);
+        const gy = Math.floor(d.y);
+        if (!this.world.is_water(gx, gy)) {
+          if (this.world.is_water(gx, gy + 1) && Math.random() < 0.45) {
+            this.spawn_water_ripple(d.x, gy + 1, 0.3);
+          }
+          this.water_droplets.splice(i, 1);
+        }
+        continue;
+      }
+
+      d.vy += 155 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.vx *= 0.985;
+
+      const gx = Math.floor(d.x);
+      const gy = Math.floor(d.y);
+      if (!this.world.in_bounds(gx, gy) || this.world.is_solid(gx, gy)) {
+        this.water_droplets.splice(i, 1);
+        continue;
+      }
+      if (d.vy > 0 && d.age > 0.12 && this.world.is_water(gx, gy)) {
+        this.water_droplets.splice(i, 1);
+      }
+    }
   }
 }

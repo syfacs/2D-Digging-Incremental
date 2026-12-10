@@ -323,12 +323,20 @@ export class GameManager extends BaseManager {
       this.sync_hud_now();
     } else if (code === "KeyF") {
       prevent_default = true;
-      this.entity_manager.place_torch(
-        this.player_manager.miner_x,
-        this.player_manager.miner_y - 2.6,
-        this.progress
-      );
-      this.sync_hud_now();
+      const placed =
+        this.entity_manager.place_torch(
+          this.player_manager.miner_x,
+          this.player_manager.miner_y - 1.5,
+          this.progress
+        ) ||
+        this.entity_manager.place_torch(
+          this.player_manager.miner_x,
+          this.player_manager.miner_y - 2.5,
+          this.progress
+        );
+      if (placed) {
+        this.sync_hud_now();
+      }
     } else if (code === "Escape") {
       close_drawer = true;
     }

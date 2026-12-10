@@ -20,4 +20,10 @@ export const RENDERER_CONFIG = {
   dynamite_light_intensity: 235,
   treasure_reveal_min_light: 18,
   treasure_glint_min_light: 72,
+  water_bg_alpha: 158,
+  water_fg_deep_alpha: 122,
+  water_fg_subsurface_alpha: 132,
+  water_fg_surface_alpha: 196,
+  max_water_ripples: 24,
+  max_water_droplets: 180,
 };

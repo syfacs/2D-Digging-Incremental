@@ -1,7 +1,7 @@
 import { AutoToolDef, UpgradeDef } from "../Core/Types";
 
 export const ECONOMY_CONFIG = {
-  treasure_value_scale: 0.52,
+  treasure_value_scale: 0.5,
   treasure_min_value: 4,
   consumable_costs: {
     dynamite_5: 160,

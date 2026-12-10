@@ -123,6 +123,30 @@ export class VoxelWorldManager extends BaseManager {
     return m !== MaterialId.AIR && m !== MaterialId.WATER;
   }
 
+  public is_water(x: number, y: number): boolean {
+    if (!this.in_bounds(x, y)) return false;
+    return this.mat[this.idx(x, y)] === MaterialId.WATER;
+  }
+
+  public find_water_surface_y(x: number, start_y: number): number | null {
+    const gx = Math.max(0, Math.min(this.width - 1, Math.floor(x)));
+    const gy = Math.max(1, Math.min(this.height - 1, Math.floor(start_y)));
+    let scan_y = gy;
+    if (!this.is_water(gx, scan_y)) {
+      for (let dy = 1; dy <= 5; dy++) {
+        if (this.is_water(gx, gy + dy)) {
+          scan_y = gy + dy;
+          break;
+        }
+      }
+      if (!this.is_water(gx, scan_y)) return null;
+    }
+    while (scan_y > 1 && this.is_water(gx, scan_y - 1)) {
+      scan_y--;
+    }
+    return scan_y;
+  }
+
   public get_layer_at_y(y: number): LayerDef {
     for (let i = this.layers.length - 1; i >= 0; i--) {
       if (y >= this.layers[i].start_y) return this.layers[i];

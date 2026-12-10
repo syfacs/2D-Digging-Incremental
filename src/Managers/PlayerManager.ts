@@ -24,6 +24,10 @@ export class PlayerManager extends BaseManager {
   private wall_coyote_timer = 0;
   private last_wall_dir: -1 | 0 | 1 = 0;
   private swing_cooldown = 0;
+  private was_touching_water = false;
+  private last_water_surface_y: number = WORLD_CONFIG.surface_y + WORLD_CONFIG.water_level_offset;
+  private ripple_cooldown = 0;
+  private bubble_cooldown = 0;
 
   private world: VoxelWorldManager;
   private entities: EntityManager;
@@ -48,6 +52,9 @@ export class PlayerManager extends BaseManager {
     this.miner_grounded = true;
     this.miner_wall_dir = 0;
     this.miner_in_water = false;
+    this.was_touching_water = false;
+    this.ripple_cooldown = 0;
+    this.bubble_cooldown = 0;
     this.walk_cycle = 0;
     this.swing_anim = 0;
   }
@@ -76,9 +83,76 @@ export class PlayerManager extends BaseManager {
 
     const body_x = Math.floor(this.miner_x);
     const body_y = Math.floor(this.miner_y - 2.2);
-    this.miner_in_water =
-      this.world.in_bounds(body_x, body_y) &&
-      this.world.mat[this.world.idx(body_x, body_y)] === 15;
+    const feet_y = Math.floor(this.miner_y - 0.65);
+    this.miner_in_water = this.world.is_water(body_x, body_y);
+    const touching_water =
+      this.miner_in_water || this.world.is_water(body_x, feet_y);
+
+    if (this.ripple_cooldown > 0) this.ripple_cooldown -= dt;
+    if (this.bubble_cooldown > 0) this.bubble_cooldown -= dt;
+
+    if (touching_water) {
+      const surface_y = this.world.find_water_surface_y(
+        body_x,
+        this.miner_in_water ? body_y : feet_y
+      );
+      if (surface_y !== null) {
+        this.last_water_surface_y = surface_y;
+      }
+
+      if (!this.was_touching_water) {
+        const impact = Math.max(
+          0.4,
+          Math.min(1.55, Math.abs(this.miner_vy) / 52 + Math.abs(this.miner_vx) / 70)
+        );
+        this.entities.spawn_water_splash(
+          this.miner_x,
+          this.last_water_surface_y,
+          impact
+        );
+        this.audio.play_water_splash(impact);
+        this.ripple_cooldown = 0.22;
+      } else if (
+        (Math.abs(this.miner_vx) > 4 || Math.abs(this.miner_vy) > 8) &&
+        this.ripple_cooldown <= 0
+      ) {
+        const move_strength = Math.max(
+          0.35,
+          Math.min(0.85, (Math.abs(this.miner_vx) + Math.abs(this.miner_vy) * 0.6) / 48)
+        );
+        this.entities.spawn_water_ripple(
+          this.miner_x,
+          this.last_water_surface_y,
+          move_strength
+        );
+        this.ripple_cooldown = 0.24;
+      }
+
+      if (this.miner_in_water && this.bubble_cooldown <= 0) {
+        const active_move =
+          Math.abs(this.miner_vx) > 3 || Math.abs(this.miner_vy) > 4;
+        if (active_move || Math.random() < 0.35) {
+          this.entities.spawn_water_bubble(
+            this.miner_x + this.miner_facing * 0.6,
+            this.miner_y - 3.6
+          );
+        }
+        this.bubble_cooldown = active_move ? 0.16 : 0.42;
+      }
+    } else if (this.was_touching_water) {
+      const exit_impact = Math.max(
+        0.4,
+        Math.min(1.0, Math.abs(this.miner_vy) / 56 + 0.25)
+      );
+      this.entities.spawn_water_splash(
+        this.miner_x,
+        this.last_water_surface_y,
+        exit_impact
+      );
+      this.audio.play_water_splash(exit_impact * 0.78);
+    }
+
+    this.was_touching_water = touching_water;
 
     if (this.overlaps_solid(this.miner_x, this.miner_y, half_w, height)) {
       let rescued = false;
