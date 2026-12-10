@@ -1,5 +1,4 @@
-# Test Cases: <project name>
-
+# Test Cases
 | # | Test | Steps | Expected result | Result | Bug found by |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Normal input | | | Pass / Fail | Me / Agent |

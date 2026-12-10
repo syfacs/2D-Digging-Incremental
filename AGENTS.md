@@ -1,28 +1,34 @@
-# Rules for the AI coding agent
+# Rules
+
+## AGENTS.md size
+Keep below 24KB. Only modify AGENTS.md if user requests.
 
 ## About this project
-- Project: Campus Lost and Found web app. (Change this line to your own project.)
-- Student: <your name>. This is a diploma assessment. The student must be able to explain every line, so keep the code simple.
+Single-player 3D incremental sand-digging simulator built with HTML, CSS, vanilla JavaScript (ES Modules), Three.js, and `localStorage` (no backend).
+- Core loop: Dig sand → find underground treasures → sell sand & valuables → buy better tools, backpacks, and items → dig deeper through layers → fund the Zone Offering Altar to trigger the zone ending cutscene.
+- Full game design, progression, and balancing live in `docs/SPEC.md`.
+- Module structure and reconciler pattern live in `module-architecture.md`.
 
-## Tech rules
-- Plain HTML, CSS and JavaScript only. No frameworks, no libraries, no CDN links, no build step.
-- Three code files: index.html (structure), style.css (look), script.js (logic). Ask before creating any other code file.
-- Save data in the browser with localStorage. No backend or database unless the student asks.
-- Show money as "RM 0.00" and dates as DD/MM/YYYY.
+## Architecture & File Layout
+- All game files and folders live under `src/`.
+- Use a single entry program script (`src/Main.js`); all other code is organized into ES modules.
+- Follow `module-architecture.md` when creating modules:
+  - Managers in `src/Managers/` (normalize a consistent Manager pattern across all managers).
+  - Configs in `src/Configs/` (e.g., `src/Configs/Player.js`).
+  - Data/Definitions in `src/Data/` (e.g., `src/Data/Item/index.js` + `defaults.js` using `reconcile`).
+- Minimize hard-coding: drive gameplay behavior dynamically through configs, definitions, and callbacks.
+- Persist player save data in `localStorage`.
 
-## Code style
-- Clear English names: totalPrice, not tp. Use const and let, never var.
-- One short comment above every function saying what it does, in simple English.
-- Keep each function under 30 lines.
-- Show messages on the page. Never use alert().
+## Code Style & Naming
+- `snake_case` for variables, functions, parameters, and object properties (not `camelCase`).
+- `PascalCase` for folder names and top-level `.js` filenames (except `index.js` and `defaults.js` inside `src/Data/` subfolders).
+- `SCREAMING_SNAKE_CASE` for config/definition exports and compile-time top-level constants (do not use for functions).
+- Double quotes `""` for all strings (never single quotes `''`).
 
-## How to work
-- Explain your plan in simple steps before changing code.
-- Change only what the task asks. Do not rename, restyle or reformat other code.
-- After each change, test in the browser: one normal case, one wrong or empty input, and a page refresh.
-- Never delete files, never run git push, never edit files outside this project folder.
-- If something is unclear, ask one question instead of guessing.
+## Project Docs
+- `docs/SPEC.md` — Game requirements, content tables, and acceptance checks.
+- `docs/TESTS.md` — Manual/automated test cases and bug log.
+- `docs/PROMPT_LOG.md` — Chronological log of user prompts and agent changes.
 
 ## After every task
-- Use the log-prompt skill to add an entry to docs/PROMPT_LOG.md.
-- Suggest a short commit message. The student makes the commit.
+- Use the `log-prompt` skill to add an entry to `docs/PROMPT_LOG.md`.
