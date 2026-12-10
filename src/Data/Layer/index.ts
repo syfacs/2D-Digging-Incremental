@@ -24,6 +24,7 @@ export const LAYER_TEMPLATES: LayerTemplateDef[] = reconcile_list<LayerTemplateD
       ambient_glow: 20,
       seal_color: [110, 88, 52],
       seal_rune_color: [248, 206, 78],
+      depth: 250,
     },
     {
       index: 1,
@@ -207,24 +208,57 @@ export const LAYER_TEMPLATES: LayerTemplateDef[] = reconcile_list<LayerTemplateD
   LAYER_DEFAULTS
 );
 
+export function get_effective_layer_voxels(
+  layer_depth_override: number | null,
+  fallback_layer_length_meters: number
+): number {
+  if (
+    typeof layer_depth_override === "number" &&
+    Number.isFinite(layer_depth_override) &&
+    layer_depth_override > 0
+  ) {
+    return Math.max(
+      40,
+      Math.round(layer_depth_override / WORLD_CONFIG.meters_per_voxel)
+    );
+  }
+  return get_layer_voxel_height(fallback_layer_length_meters);
+}
+
 export function build_layers(
   layer_length_meters: number = WORLD_CONFIG.default_layer_length_meters
 ): LayerDef[] {
-  const step_voxels = get_layer_voxel_height(layer_length_meters);
-  return LAYER_TEMPLATES.map((tpl, idx) => ({
-    ...tpl,
-    start_y: WORLD_CONFIG.surface_y + idx * step_voxels,
-    end_y: WORLD_CONFIG.surface_y + (idx + 1) * step_voxels,
-  }));
+  let cursor_y = WORLD_CONFIG.surface_y;
+  return LAYER_TEMPLATES.map((tpl) => {
+    const step_voxels = get_effective_layer_voxels(
+      tpl.depth,
+      layer_length_meters
+    );
+    const start_y = cursor_y;
+    const end_y = cursor_y + step_voxels;
+    cursor_y = end_y;
+    return {
+      ...tpl,
+      start_y,
+      end_y,
+    };
+  });
 }
 
 export function get_world_height(
   layer_length_meters: number = WORLD_CONFIG.default_layer_length_meters
 ): number {
-  return (
-    WORLD_CONFIG.surface_y +
-    LAYER_TEMPLATES.length * get_layer_voxel_height(layer_length_meters) +
-    WORLD_CONFIG.bottom_buffer_rows
+  const built = build_layers(layer_length_meters);
+  const deepest_y =
+    built.length > 0 ? built[built.length - 1].end_y : WORLD_CONFIG.surface_y;
+  return deepest_y + WORLD_CONFIG.bottom_buffer_rows;
+}
+
+export function get_total_depth_meters(layers: LayerDef[]): number {
+  if (layers.length === 0) return 0;
+  const last_layer = layers[layers.length - 1];
+  return Math.round(
+    (last_layer.end_y - WORLD_CONFIG.surface_y) * WORLD_CONFIG.meters_per_voxel
   );
 }
 

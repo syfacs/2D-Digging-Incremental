@@ -4,6 +4,7 @@ export const LAYER_DEFAULTS: LayerTemplateDef = {
   index: 0,
   name: "Unknown Stratum",
   subtitle: "",
+  depth: null,
   unlock_cost: 0,
   primary_materials: [{ id: MaterialId.STONE, weight: 100 }],
   cave_frequency: 0.2,

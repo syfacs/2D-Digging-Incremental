@@ -14,7 +14,7 @@ import {
   UpgradeKey,
 } from "../Core/Types";
 import { AUTO_TOOLS } from "../Data/AutoTool";
-import { build_layers } from "../Data/Layer";
+import { build_layers, get_total_depth_meters } from "../Data/Layer";
 import { RARITIES } from "../Data/Rarity";
 import { TOOL_SPRITES } from "../Data/Tool";
 import { TREASURES, TREASURE_BY_ID } from "../Data/Treasure";
@@ -63,6 +63,8 @@ export const ShopDrawer: React.FC<ShopDrawerProps> = ({
   if (!open) return null;
 
   const layers = build_layers(hud.layer_length_meters);
+  const draft_layers = build_layers(draft_length);
+  const draft_total_depth = get_total_depth_meters(draft_layers);
   const sell_mult = get_sell_multiplier(hud.upgrades.appraisal);
   const satchel_entries = Object.entries(hud.satchel)
     .filter(([, qty]) => qty > 0)
@@ -440,7 +442,7 @@ export const ShopDrawer: React.FC<ShopDrawerProps> = ({
                 </span>
                 <span className="font-mono-num text-xs text-[#cbd5f5]">
                   {draft_length}m / layer ·{" "}
-                  {(draft_length * layers.length).toLocaleString()}m total
+                  {draft_total_depth.toLocaleString()}m total
                 </span>
               </div>
 

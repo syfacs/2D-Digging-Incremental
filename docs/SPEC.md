@@ -20,7 +20,7 @@
 ## 2. World Simulation, Voxel Physics & Controls
 
 ### World Dimensions & Lazy Generation
-- **Grid Geometry:** `world_width: 462` voxels, `surface_y: 48`, `meters_per_voxel: 0.4`. Each layer spans `max(40, round(layer_length_meters / 0.4))` voxels vertically, plus `12` rows of bottom buffer (bottom `6` rows are unbreakable bedrock).
+- **Grid Geometry:** `world_width: 462` voxels, `surface_y: 48`, `meters_per_voxel: 0.4`. Each layer spans `max(40, round(effective_depth_meters / 0.4))` voxels vertically — where `effective_depth_meters` uses the layer definition's optional `depth` override when set (`depth: number | null` in `src/Data/Layer/`), falling back to the menu's `layer_length_meters` preset when `null` — plus `12` rows of bottom buffer (bottom `6` rows are unbreakable bedrock).
 - **Surface Geography:** Left oasis basin (`x: 0..166`) filled with dynamic `WATER` up to `surface_y + 3`; right sandy bluff (`x: 166..462`) with `OASIS_GRASS` turf patches, `9` palm trees, bushes, purple lotus flowers, oasis cattails/reeds, Trader Camp (`camp_x: 260`), Miner Spawn (`spawn_x: 248`), and `2` starter camp torches.
 - **Lazy Band Streaming:** `VoxelWorldManager.ensure_generated_up_to_y()` generates subterranean terrain and treasures in `~240`-row bands ahead of the camera and miner (`default_seed: 4219`, deterministic `hash2`/`smooth_noise`/`fbm` veins and caves) so startup is instant even at `1,000m` per layer.
 - **Starter Treasures:** `3` guaranteed starter valuables (`sea_glass`, `amber_chunk`, `ancient_coin`) spawn near `spawn_x` to introduce the core loop immediately.
@@ -55,7 +55,7 @@
 ## 3. Subterranean Layers & Materials
 
 ### 11 Geological Layers (`src/Data/Layer/`)
-Depths below show default `500m` layer length (`5,500m` total). Every layer above index `0` is gated by a glowing rune-etched Ancient Seal Barrier.
+Depths below show default `500m` layer length (`5,500m` total). Every layer definition supports an optional `depth` config (`depth: number | null`, defaulting to `null` in `defaults.ts`) that overrides the menu Layer Length preset with a custom vertical thickness in meters (e.g., `250`, `500`, `1000`), with subsequent layers stacking cumulatively below it. Every layer above index `0` is gated by a glowing rune-etched Ancient Seal Barrier.
 
 | # | Layer Name | Default Depth | Unlock Cost | Primary Materials (Weighted) | Cave Freq | Treasure Density |
 | --- | --- | --- | --- | --- | --- | --- |

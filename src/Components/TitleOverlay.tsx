@@ -1,6 +1,6 @@
 import React from "react";
 import { WORLD_CONFIG } from "../Configs/World";
-import { build_layers } from "../Data/Layer";
+import { build_layers, get_total_depth_meters } from "../Data/Layer";
 import { TOOL_SPRITES } from "../Data/Tool";
 import { TREASURES } from "../Data/Treasure";
 import { PixelSprite } from "./PixelSprite";
@@ -21,6 +21,8 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
   on_start_fresh,
 }) => {
   const active_layers = build_layers(layer_length_meters);
+  const total_depth_meters = get_total_depth_meters(active_layers);
+  const has_custom_depths = active_layers.some((layer) => layer.depth !== null);
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-[#0b132b]/35 via-[#0b132b]/45 to-[#0b132b]/75">
@@ -64,8 +66,9 @@ export const TitleOverlay: React.FC<TitleOverlayProps> = ({
           <div className="flex items-baseline justify-between text-xs">
             <span className="font-pixel text-[#fde047] font-bold">Layer Length</span>
             <span className="font-mono-num text-[#b7c5ec]">
-              {layer_length_meters}m × {active_layers.length} ={" "}
-              {(layer_length_meters * active_layers.length).toLocaleString()}m
+              {has_custom_depths
+                ? `${total_depth_meters.toLocaleString()}m total (${active_layers.length} layers)`
+                : `${layer_length_meters}m × ${active_layers.length} = ${total_depth_meters.toLocaleString()}m`}
             </span>
           </div>
           <div className="grid grid-cols-5 gap-1.5">

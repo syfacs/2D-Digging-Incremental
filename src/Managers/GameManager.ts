@@ -1,3 +1,4 @@
+import { SEQUENCE_CONFIG } from "@/Configs/ManagerInitSequence";
 import {
   get_satchel_capacity,
   get_seismic_interval,
@@ -36,6 +37,7 @@ import { VoxelWorldManager } from "./VoxelWorldManager";
 export class GameManager extends BaseManager {
   public readonly events = new EventBus<GameEventMap>();
 
+  private managers: Record<string, BaseManager> = {};
   private bgm_manager: BgmManager;
   private audio_manager: AudioManager;
   private save_manager: SaveManager;
@@ -73,6 +75,7 @@ export class GameManager extends BaseManager {
 
   constructor() {
     super();
+
     this.bgm_manager = new BgmManager();
     this.audio_manager = new AudioManager(this.bgm_manager);
     this.save_manager = new SaveManager();

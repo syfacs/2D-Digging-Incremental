@@ -296,3 +296,15 @@ proceed with migration, no need for swarms"
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
+
+
+
+## Entry 21 - 2026-12-10 23:40
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Add an optional per-layer `depth` config field to layer definitions that overrides the menu's Layer Length preset.
+- Prompt (exact): "add a new config to layer definition: Depth (overwrites the preset from menu, determines the layer Y depth, e.g. 250m, 500m, 1000m)"
+- What the agent did: Added `depth: number | null` (defaulting to `null`) to `LayerTemplateDef`, `LAYER_DEFAULTS`, and `docs/SPEC.md`, updated `build_layers`, `get_world_height`, and `get_total_depth_meters` in `src/Data/Layer/index.ts` so any positive per-layer `depth` overrides the menu preset cumulatively while `null`/invalid values fall back to it, and updated `TitleOverlay.tsx` and `ShopDrawer.tsx` to display the dynamic total depth. Verified via `npm run lint`, `npm run build`, direct calculation tests, and live browser QA.
+- Files changed: docs/SPEC.md, src/Core/Types.ts, src/Data/Layer/defaults.ts, src/Data/Layer/index.ts, src/Components/TitleOverlay.tsx, src/Components/ShopDrawer.tsx, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN

@@ -77,6 +77,7 @@ export interface LayerTemplateDef extends Record<string, unknown> {
   index: number;
   name: string;
   subtitle: string;
+  depth: number | null;
   unlock_cost: number;
   primary_materials: { id: MaterialId; weight: number }[];
   cave_frequency: number;
