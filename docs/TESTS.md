@@ -1,11 +1,22 @@
 # Test Cases
 | # | Test | Steps | Expected result | Result | Bug found by |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Normal input | | | Pass / Fail | Me / Agent |
-| 2 | Empty input | | Friendly message on the page | | |
-| 3 | Wrong input | | Friendly message on the page | | |
-| 4 | Data after refresh | Add an item, refresh the page | Item is still there | | |
-| 5 | Phone width | Resize the browser to 375px wide | Everything fits, nothing cut off | | |
+| 1 | Start Menu, Zone Select & app load | Serve root via local HTTP server, open `index.html`, inspect Start Menu, click **Play**, and enter Zone 1 (*Sunny Beach*) | Start Menu renders `"Generic Sand Digging Simulator"` over live scenic low-poly beach (shoreline waves, rustling palms/bushes) with **Play** and **Settings** and zero console errors; **Play** shows available zones dynamically; selecting Sunny Beach enters first-person gameplay | Pending | — |
+| 2 | Settings (Graphics, 60 FPS default) & Return to Menu | Open **Settings** from Start Menu, verify default FPS is `60`, change Graphics (`Low`/`Medium`/`High`) and Target FPS, enter Zone 1, reopen Settings in-game, then click **Return to Start Menu** | Default Target FPS is `60`; graphics & FPS settings apply live and persist in `localStorage`; in-game Settings works cleanly and **Return to Start Menu** saves progress, pauses Pit Collapse, and returns to Start Menu to switch zones | Pending | — |
+| 3 | Normal digging & pit boundary | Aim inside the 10m × 10m pit and hold Left Click; then aim outside the warning tape and click | Inside pit excavates sand voxels, increments depth, and adds stacked sand to backpack; outside pit blocks digging with red highlight | Pending | — |
+| 4 | Stackable inventory & Seller | Dig sand across multiple layers and find valuables; open Backpack and Seller stall, sell one stack then Sell All | Sand stacks by layer type (`Golden Beach Sand ×N`, etc.) and valuables stack by item; selling awards exact value and clears sold stacks | Pending | — |
+| 5 | Shop upgrades & viewmodel | Buy Wooden Shovel and Canvas Beach Sack at Shop, then equip both | Money deducts, backpack capacity rises to `35`, dig speed/power/efficiency increase, and first-person 3D tool viewmodel updates | Pending | — |
+| 6 | Empty input (Altar & Shop) | Open Offering Altar (and Shop item quantity), leave input empty, and submit | Friendly inline message appears on the page; no money or state changes | Pending | — |
+| 7 | Wrong input (Altar & Shop) | Enter `"abc"`, `-50`, `0`, or an amount greater than current coins in Offering Altar / Shop quantity and submit | Friendly inline error message appears on the page; no console errors or negative balances | Pending | — |
+| 8 | Free instant Surface Recall | Dig down into the pit and press `R` (or tap Surface Recall HUD button) | Player teleports instantly to the top of the pit with 100% of carried sand stacks and valuables intact | Pending | — |
+| 9 | Pit Collapse & Death inside pit | Wait for (or set short) Pit Collapse timer while standing inside the excavated pit | Warning phases trigger (`60s` / `15s` rumble & dust); at `0s` pit refills, Death modal shows `20%` coin loss and `>= 40%` sand/valuable stack loss, and Respawn returns player safely to surface | Pending | — |
+| 10 | Pit Collapse while safe on surface | Stand on the surface outside the pit when the Collapse timer reaches `0s` | Pit refills with fresh sand, toast notifies player, timer resets, and player takes zero death penalty | Pending | — |
+| 11 | 5 Consumables | Buy and activate Dynamite, Treasure Radar, Overclock Energy Drink, Lucky Charm Potion, and Mega TNT Barrel (`1`–`5`) | Dynamite/TNT blast spherical craters (`2.5m`/`5m`), Radar shows buried treasure beacons, Energy Drink & Lucky Charm show timed HUD buffs | Pending | — |
+| 12 | 5 Sand layers & Bedrock | Descend through all 5 depth bands down to `5,000m` | Sand colors, stack types, hardness, and loot tables shift per layer; `5,000m` shows unbreakable stylized Bedrock | Pending | — |
+| 13 | 6-tier Rarity VFX & Codex | Discover or inspect valuables across Common, Unique, Epic, Legendary, Mythical, and Exotic in popups and Codex | Each tier renders its spec palette/gradient; Legendary/Mythical/Exotic render animated 2D `<canvas>` particles and Exotic triggers discovery banner | Pending | — |
+| 14 | Offering Altar & Rocket Cutscene | Fund the Offering Altar to `$5,000,000` | Camera pans to Rocket Launchpad, astronaut boards, countdown `3..2..1`, thrust plume + liftoff into starlit space, Victory stats modal marks Zone 1 complete | Pending | — |
+| 15 | Data after refresh (`localStorage`) | Dig sand, earn coins, buy upgrades, donate to Altar, change settings, then refresh the page | Money, tools, backpacks, sand/valuable stacks, Codex, Altar progress, collapse timer, graphics/FPS settings, and dug pit voxels persist after refresh; Reset Save clears game progress after confirmation | Pending | — |
+| 16 | Phone width (`375px`) & laptop width | Resize viewport to `375px` wide and `1280px` wide; open Start Menu, HUD, and modals | Everything fits with zero horizontal overflow, mobile touch controls appear at `375px`, and all buttons/inputs are at least `44px` tall | Pending | — |
 
 ## Bugs found and fixed
 | Bug | Found by (me / agent) | How it was fixed |

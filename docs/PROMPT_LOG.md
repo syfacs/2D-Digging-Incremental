@@ -45,3 +45,29 @@ Introduce at least 6 rarities, you decide their colors, ensure the rarer the rar
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
+
+
+## Entry 02 - 2026-12-10 12:03
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Plan the Sand Digging Simulator architecture & Swarm execution workflow, refine requirements, and sync all project Markdown documentation before implementation.
+- Prompt (exact): "1. lets do hybrid, you as the coordinator can decide too if required, i want to make sure the work quality isnt affected, especially the visuals.
+2. there is no need for surface rope, remove it
+
+Before implementing, I want you to update all the related MD files according to this plan."
+- What the agent did: Finalized the implementation and 4-wave Swarm plan (hybrid Neon High / Hydrogen High builders, Verifiers, and Critique workers), removed Surface Rope in favor of free instant Surface Recall, added the 10-minute configurable Pit Collapse & Death penalty system, stackable sand/valuable inventory, stylized low-poly coastal art direction with shoreline waves/rustling foliage/Nano Banana assets, and JS-only strict naming rules across all related project Markdown files.
+- Files changed: docs/SPEC.md, README.md, AGENTS.md, .agents/rules/swarm-workers.md, .agents/skills/critique/SKILL.md, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 03 - 2026-12-10 12:14
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Add the Start Menu ("Generic Sand Digging Simulator"), dynamic Zone Select, Graphics & Framerate Settings (60 FPS default), and in-game Return-to-Menu flow to the plan and project documentation.
+- Prompt (exact): "add a menu system:
+When game is launched, player enters the start menu showing "Generic Sand Digging Simulator" as the title, and a "Play" button that shows all the available zones, so the player can choose which zone they want to play (there is only 1 zone as of currently). Add a "Settings" button, that the player can configure the graphics and framerate. Ensure the player can access the settings while playing too, and able to go back to the start menu to choose a different zone. Default DPS is 60."
+- What the agent did: Added the Start Menu ("Generic Sand Digging Simulator") over a live scenic beach camera, dynamic Zone Select overlay, Graphics Quality (`Low`/`Medium`/`High`) and Target Framerate (`30`/`60` default/`120`/`Unlimited` FPS) settings persisted in localStorage, in-game Settings access, and Return to Start Menu flow across the implementation plan and project docs.
+- Files changed: docs/SPEC.md, README.md, docs/TESTS.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
