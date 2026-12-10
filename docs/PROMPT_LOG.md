@@ -4,7 +4,143 @@ The log-prompt skill adds an entry after every task. Check each entry, then fill
 <!-- Entries start below this line -->
 
 
-## Entry 01 - 2026-12-09 23:04
+## Entry 01 - 2026-12-09 20:55
+- Tool and model: Antigravity (Gemini 4 Hydrogen High)
+- Goal: Review and critique the builder skill (SKILL.md).
+- Prompt (exact): "what do you think of this skill?
+
+---
+name: builder
+description: builder worker - write codes, implement features, and debugs.
+---
+
+You are responsible for writing codes and debugging. You must follow the project's architecture.
+Debug when the "Verifier" reports back to you."
+- What the agent did: Reviewed .agents/skills/builder/SKILL.md against Antigravity skill best practices and project docs, identified gaps (broad trigger description, missing architecture target, missing workflow/handoff rules, and minor grammar), and suggested a concise rewrite.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 02 - 2026-12-09 20:59
+- Tool and model: Antigravity (Gemini 4 Hydrogen High)
+- Goal: Fact-check a statement describing swarm workers and their shared message board.
+- Prompt (exact): "fact check:
+A swarm of subagents (otherwise known as workers) are independent agents that share a single message board"
+- What the agent did: Fact-checked the statement against Antigravity's swarm and subagent architecture, clarifying that swarm members are called workers (not subagents) and contrasting their shared message board with standard subagents' direct messaging.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 03 - 2026-12-09 21:04
+- Tool and model: Antigravity (Gemini 4 Hydrogen High)
+- Goal: Clarify Antigravity role terminology for subagent callers and swarm coordinators.
+- Prompt (exact): "whos the caller? Can it be an orchestrator, coordinator, or? If I tell an agent to spawn a subagent, like you for example, what is the agent called?"
+- What the agent did: Explained Antigravity's built-in role terminology: primary/parent agent for invoke_subagent callers, coordinator for /swarm sessions, and noted that "orchestrator" is an informal term rather than a built-in role name.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 04 - 2026-12-09 21:07
+- Tool and model: Antigravity (Gemini 4 Hydrogen High)
+- Goal: Clarify how subagent-to-subagent communication differs from swarm workers.
+- Prompt (exact): "subagents cant talk to eachother like swarm workers?"
+- What the agent did: Explained that subagents can message peers privately via send_message using exact conversationIds (if introduced by the parent), whereas swarm workers collaborate on a shared public message board with @mentions.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 05 - 2026-12-09 21:08
+- Tool and model: Antigravity (Gemini 4 Hydrogen High)
+- Goal: Review and polish an updated explanation of swarm workers vs. subagents.
+- Prompt (exact): "update:
+A swarm of workers are independent agents that share a single message board. They can also report their findings to the parent agent, also known as the "Coordinator". You speak to the coordinator, and the coordinator reports back to the workers via the shared message board. That is the difference of workers and subagents"
+- What the agent did: Reviewed the draft, suggested keeping "parent" separate from the swarm terminology and explicitly stating how subagents contrast, and provided a polished version.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 06 - 2026-12-09 21:12
+- Tool and model: Antigravity (Gemini 4 Neon Medium)
+- Goal: Review and suggest improvements for the verifier skill (SKILL.md).
+- Prompt (exact): "this is my current verifier skill, what can be improved?
+---
+name: verifier
+description: verifier worker - test, review, and verify the codes written and the features implemented by builder workers.
+---
+
+Steps:
+1. Wait for all builders to finish implementing their respective feature.
+2. Test the new implementations.
+3."
+- What the agent did: Reviewed .agents/skills/verifier/SKILL.md, identified gaps (unfinished step 3, broad description, bottlenecking on all builders, vague test step, missing read-only boundary and pass/fail handoff), and suggested a complete rewrite.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 07 - 2026-12-09 21:14
+- Tool and model: Antigravity (Gemini 4 Neon Medium)
+- Goal: Review and suggest improvements for the swarm-workers.md rule.
+- Prompt (exact): "this is the swarm-workers.md rule, what can be improved?
+---
+trigger: model_decision
+description: When spawning `/swarm` or `/teamwork` workers, use these models by role.
+---
+
+# Subagents/workers model and effort
+Builder - affiliated skills: builder
+- Model: gemini 4 hydrogen
+- Effort: high
+
+Verifier - affiliated skills: verifier
+- Model: gemini 4 neon
+- Effort: high"
+- What the agent did: Reviewed .agents/rules/swarm-workers.md, noted that swarm takes a single model display name without a separate effort parameter, separated swarm vs. invoke_subagent model constraints, recommended instructing workers in their brief to read their skill, and suggested adding workspace modes and overload handling.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 08 - 2026-12-09 21:17
+- Tool and model: Antigravity (Gemini 4 Neon Medium)
+- Goal: Explain Antigravity worker workspace modes (inherit, share, branch).
+- Prompt (exact): "explain workspaces"
+- What the agent did: Explained the differences between inherit, share, and branch workspace modes for swarm workers and subagents, when to use each, and that isolated workspaces are deleted when a worker is killed.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 09 - 2026-12-09 21:22
+- Tool and model: Antigravity (Gemini 4 Neon Medium)
+- Goal: Clarify whether swarm worker briefs need hardcoded skill file paths.
+- Prompt (exact): "also, do you have to specify the skill path? Wouldnt the worker invoke it anyway?
+
+## Builder
+- **Skill:** `.agents/skills/builder/SKILL.md`
+- **Model:** `Gemini 4 Hydrogen (High)`
+- **Workspace:** `share` when multiple builders edit in parallel (otherwise `inherit`)"
+- What the agent did: Explained that workers discover workspace skills automatically via progressive disclosure, so hardcoding the file path is unnecessary, while naming the skill (e.g., builder) in the brief ensures reliable activation.
+- Files changed: None
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 10 - 2026-12-09 23:04
 - Tool and model: Antigravity (Gemini 4 Neon Medium)
 - Goal: Set up AGENTS.md from START-HERE.md and polish the full game requirements in docs/SPEC.md.
 - Prompt (exact): "read START-HERE.md then set-up AGENTS.md. Additionally, polish the game requirements:  
@@ -47,7 +183,7 @@ Introduce at least 6 rarities, you decide their colors, ensure the rarer the rar
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 02 - 2026-12-10 12:03
+## Entry 11 - 2026-12-10 12:03
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Plan the Sand Digging Simulator architecture & Swarm execution workflow, refine requirements, and sync all project Markdown documentation before implementation.
 - Prompt (exact): "1. lets do hybrid, you as the coordinator can decide too if required, i want to make sure the work quality isnt affected, especially the visuals.
@@ -61,7 +197,7 @@ Before implementing, I want you to update all the related MD files according to 
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 03 - 2026-12-10 12:14
+## Entry 12 - 2026-12-10 12:14
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Add the Start Menu ("Generic Sand Digging Simulator"), dynamic Zone Select, Graphics & Framerate Settings (60 FPS default), and in-game Return-to-Menu flow to the plan and project documentation.
 - Prompt (exact): "add a menu system:
@@ -73,7 +209,7 @@ When game is launched, player enters the start menu showing "Generic Sand Diggin
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 04 - 2026-12-10 20:15
+## Entry 13 - 2026-12-10 20:15
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Analyze voxel-deep-digging-incremental.zip (Oasis Delver) and update all related project Markdown documentation to the new game using the module-architecture.md blueprint.
 - Prompt (exact): "Analyze the zip file and update the related MD files to the new game. The current project is disbanded and this is the new project. However, migrate the zip file's project architecture to the module-architecture.md."
@@ -84,7 +220,7 @@ When game is launched, player enters the start menu showing "Generic Sand Diggin
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 05 - 2026-12-10 20:22
+## Entry 14 - 2026-12-10 20:22
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Sync updated project docs with the user's edits to css-style.md, submission-check.md, and add-feature/SKILL.md.
 - Prompt (exact): "have you notice a few md changes ive made beforehand? Ive changed the css rules, and a few skills."
@@ -95,7 +231,7 @@ When game is launched, player enters the start menu showing "Generic Sand Diggin
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 06 - 2026-12-10 20:42
+## Entry 15 - 2026-12-10 20:42
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Rename the project to Digging Incremental and migrate the entire voxel-deep-digging-incremental.zip codebase into the module-architecture.md layout.
 - Prompt (exact): "change name from oasis delver to Digging Incremental
@@ -107,7 +243,7 @@ proceed with migration, no need for swarms"
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 07 - 2026-12-10 21:01
+## Entry 16 - 2026-12-10 21:01
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Add water splash particles + SFX, expanding surface ripples, underwater bubbles, and a foreground translucent water immersion overlay rendered in front of the player.
 - Prompt (exact): "there are currently no effects for water, add a splash effect when player jumps in, add a ripple effect, make water overlay in front of the player so it looks like the player is in the water."
@@ -118,7 +254,7 @@ proceed with migration, no need for swarms"
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 08 - 2026-12-10 21:31
+## Entry 17 - 2026-12-10 21:31
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Generate voxel-style HUD icons (Backpack, Upgrades, Tools, Layers, Surface Up, Sound On, Sound Off) and replace the Lucide line icons in the top-right HUD bar.
 - Prompt (exact): "generate the icon using nano banana 3 and replace these icons. Make sure it is in a voxel style. / fallback to an older model"
@@ -129,7 +265,7 @@ proceed with migration, no need for swarms"
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 09 - 2026-12-10 21:42
+## Entry 18 - 2026-12-10 21:42
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Fix falling objects (debris, uprooted props/cattails, dynamite, popped treasures, splash droplets) overlaying in front of solid terrain walls.
 - Prompt (exact): "issue with falling objects, they are overlayed in front of the walls"
@@ -140,7 +276,7 @@ proceed with migration, no need for swarms"
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 10 - 2026-12-10 21:46
+## Entry 19 - 2026-12-10 21:46
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Fix torches being placeable inside solid blocks or mid-air so they can only be placed on solid ground or adjacent walls.
 - Prompt (exact): "fix torch being able to place in blocks, you should only be able place them on grounds or walls"
@@ -151,7 +287,7 @@ proceed with migration, no need for swarms"
 - Commit: STUDENT TO FILL IN
 
 
-## Entry 11 - 2026-12-10 21:50
+## Entry 20 - 2026-12-10 21:50
 - Tool and model: Antigravity (Gemini 4 Neon High)
 - Goal: Allow torches to be mounted on underground cavern background walls (Terraria-style) while still blocking solid blocks, water, and open sky.
 - Prompt (exact): "when i said wall, i meant the background layer (where the cursor is pointing)"
