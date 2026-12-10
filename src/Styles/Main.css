@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: "Pixelify Sans", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+    --color-bg-app: #111524;
+    --color-text-primary: #f3f5fa;
+    --color-text-light: #eef2ff;
+    --color-text-gold-dark: #2b1803;
+
+    --color-slot-top: rgba(46, 58, 104, 0.92);
+    --color-slot-bottom: rgba(30, 39, 74, 0.94);
+    --color-slot-hover-top: rgba(58, 72, 126, 0.95);
+    --color-slot-hover-bottom: rgba(38, 49, 92, 0.96);
+    --color-slot-border: #182040;
+    --color-slot-highlight: rgba(130, 152, 224, 0.32);
+    --color-slot-inset-dark: rgba(12, 16, 36, 0.55);
+    --color-shadow-drop: rgba(10, 14, 28, 0.55);
+    --color-shadow-drop-strong: rgba(10, 14, 28, 0.6);
+
+    --color-active-top: rgba(247, 206, 70, 0.96);
+    --color-active-bottom: rgba(217, 154, 28, 0.96);
+    --color-active-border: #593506;
+    --color-active-highlight: rgba(255, 248, 205, 0.7);
+    --color-active-inset-dark: rgba(140, 82, 10, 0.55);
+
+    --color-panel-top: rgba(31, 39, 71, 0.95);
+    --color-panel-bottom: rgba(20, 26, 50, 0.97);
+    --color-panel-border: #10162c;
+    --color-panel-highlight: rgba(128, 149, 218, 0.22);
+    --color-panel-inset-dark: rgba(8, 11, 24, 0.6);
+    --color-panel-shadow: rgba(6, 9, 20, 0.65);
+
+    --color-gold-top: #f5c946;
+    --color-gold-bottom: #d4961a;
+    --color-gold-hover-top: #ffd863;
+    --color-gold-hover-bottom: #e3a522;
+    --color-gold-border: #4f2f04;
+    --color-gold-highlight: rgba(255, 245, 196, 0.65);
+    --color-gold-inset-dark: rgba(138, 82, 8, 0.45);
+    --color-gold-inset-pressed: rgba(138, 82, 8, 0.4);
+
+    --color-slate-top: #3c4b82;
+    --color-slate-bottom: #2a3560;
+    --color-slate-hover-top: #4b5d9e;
+    --color-slate-hover-bottom: #344275;
+    --color-slate-border: #141b36;
+    --color-slate-highlight: rgba(145, 166, 232, 0.28);
+    --color-slate-inset-dark: rgba(13, 18, 38, 0.55);
+    --color-slate-shadow: rgba(10, 14, 28, 0.5);
+
+    --color-text-shadow-hard: rgba(10, 14, 28, 0.9);
+    --color-text-shadow-soft: rgba(10, 14, 28, 0.65);
+
+    --color-scroll-track: rgba(14, 19, 38, 0.6);
+    --color-scroll-thumb: rgba(110, 130, 198, 0.45);
+    --color-scroll-thumb-hover: rgba(140, 162, 230, 0.7);
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--color-bg-app);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pixel-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.rpg-slot {
+  background: linear-gradient(180deg, var(--color-slot-top) 0%, var(--color-slot-bottom) 100%);
+  border: 2px solid var(--color-slot-border);
+  box-shadow:
+    inset 0 2px 0 var(--color-slot-highlight),
+    inset 0 -2px 0 var(--color-slot-inset-dark),
+    0 3px 0 var(--color-shadow-drop);
+}
+
+.rpg-slot:hover {
+  background: linear-gradient(180deg, var(--color-slot-hover-top) 0%, var(--color-slot-hover-bottom) 100%);
+}
+
+.rpg-slot-active {
+  background: linear-gradient(180deg, var(--color-active-top) 0%, var(--color-active-bottom) 100%);
+  border: 2px solid var(--color-active-border);
+  box-shadow:
+    inset 0 2px 0 var(--color-active-highlight),
+    inset 0 -2px 0 var(--color-active-inset-dark),
+    0 3px 0 var(--color-shadow-drop-strong);
+}
+
+.rpg-panel {
+  background: linear-gradient(180deg, var(--color-panel-top) 0%, var(--color-panel-bottom) 100%);
+  border: 2px solid var(--color-panel-border);
+  box-shadow:
+    inset 0 2px 0 var(--color-panel-highlight),
+    inset 0 -2px 0 var(--color-panel-inset-dark),
+    0 8px 24px var(--color-panel-shadow);
+}
+
+.rpg-btn-gold {
+  background: linear-gradient(180deg, var(--color-gold-top) 0%, var(--color-gold-bottom) 100%);
+  color: var(--color-text-gold-dark);
+  border: 2px solid var(--color-gold-border);
+  box-shadow:
+    inset 0 2px 0 var(--color-gold-highlight),
+    inset 0 -2px 0 var(--color-gold-inset-dark),
+    0 2px 0 var(--color-shadow-drop);
+}
+
+.rpg-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--color-gold-hover-top) 0%, var(--color-gold-hover-bottom) 100%);
+}
+
+.rpg-btn-gold:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 0 var(--color-gold-inset-pressed),
+    0 1px 0 var(--color-shadow-drop);
+}
+
+.rpg-btn-slate {
+  background: linear-gradient(180deg, var(--color-slate-top) 0%, var(--color-slate-bottom) 100%);
+  color: var(--color-text-light);
+  border: 2px solid var(--color-slate-border);
+  box-shadow:
+    inset 0 2px 0 var(--color-slate-highlight),
+    inset 0 -2px 0 var(--color-slate-inset-dark),
+    0 2px 0 var(--color-slate-shadow);
+}
+
+.rpg-btn-slate:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--color-slate-hover-top) 0%, var(--color-slate-hover-bottom) 100%);
+}
+
+.rpg-btn-slate:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.rpg-text-shadow {
+  text-shadow:
+    0 2px 0 var(--color-text-shadow-hard),
+    1px 0 0 var(--color-text-shadow-soft),
+    -1px 0 0 var(--color-text-shadow-soft);
+}
+
+.rpg-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rpg-scroll::-webkit-scrollbar-track {
+  background: var(--color-scroll-track);
+}
+
+.rpg-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-scroll-thumb);
+  border-radius: 3px;
+}
+
+.rpg-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scroll-thumb-hover);
+}

@@ -1,30 +1,43 @@
-# Generic Sand Digging Simulator
+# Digging Incremental — 2D Voxel Digging Game
 
-A single-player 3D stylized low-poly incremental sand-digging simulator built with **HTML, CSS, vanilla JavaScript (ES Modules), Three.js**, and **`localStorage`**. Launch from the scenic Start Menu, pick your zone, dig deep through 5 sand layers inside a 10m × 10m coastal pit, discover 40 underground treasures across 6 animated rarity tiers, escape before each 10-minute **Pit Collapse**, upgrade your tools and backpacks, and fund the **Offering Altar** to launch into space!
+A single-player 2D Terraria-inspired micro-voxel digging incremental game built with **Vite, React, TypeScript, Tailwind CSS, HTML5 2D Canvas, procedural Web Audio API**, and **`localStorage`**. Descend beneath a sunlit desert oasis with real pixel-crumbling sand, gravel avalanches, flowing oasis water, and collapsing surface props; uncover 49 hand-crafted pixel-art treasures across 11 subterranean layers; upgrade your gear and deploy autonomous Clockwork Mole Drones and Seismic Bore Beams all the way to the Underworld.
 
 ## How to open it
-Because this project uses native ES Modules (`<script type="module">`) and a Three.js CDN import map, serve the folder over a local HTTP server (opening `index.html` directly via `file://` is blocked by browser CORS rules):
+**Prerequisites:** Node.js (v18+)
 
-- **Option 1 — Node (`npx serve`):**
-  ```bash
-  npx serve .
-  ```
-  Then open the shown local URL (e.g. `http://localhost:3000`) in your browser.
-- **Option 2 — VS Code Live Server:**
-  Right-click `index.html` in VS Code and select **Open with Live Server**.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the local dev server:
+   ```bash
+   npm run dev
+   ```
+   Then open the local URL shown in the terminal (default `http://localhost:3000`).
+3. Type-check and build for production:
+   ```bash
+   npm run lint
+   npm run build
+   npm run preview
+   ```
 
 ## Controls
-- **Desktop:** `WASD` / Arrow keys to move, `Space` to jump, click canvas for mouse look (Pointer Lock), hold **Left Click** to dig inside the 10m × 10m pit, `E` to interact with stalls, `R` for free instant **Surface Recall**, `1`–`5` to trigger consumables.
-- **Mobile (`375px`+):** Drag viewport to look, touch D-pad to move, on-screen **Dig**, **Jump**, **Recall**, and station quick-access buttons.
+- **Move:** `A` / `D` or `Left` / `Right` Arrow keys (with 2-voxel auto-step on uneven terrain)
+- **Jump / Wall-Jump / Swim:** `Space`, `W`, or `Up` Arrow (supports coyote time, jump buffering, variable jump height, tunnel wall-slide/wall-jump, and swimming in oasis water)
+- **Dig / Use Active Tool:** Hold **Left Click** (or touch/drag) within reach to mine with Pickaxe/Shovel, throw Dynamite, or place Wall Torches
+- **Quick Wall Torch:** Press `F` (at miner) or **Right Click** (at cursor within reach)
+- **Hotbar Tools:** `1` Pickaxe · `2` Shovel · `3` Dynamite · `4` Wall Torch
+- **Zoom Camera:** Mouse Wheel (`4.0×`–`7.5×` scale)
+- **UI:** Click Outpost tabs (`Satchel`, `Upgrades`, `Tools`, `Layers`) or press `Escape` to close the Outpost drawer
 
 ## Features
-1. **Start Menu, Zone Select & Graphics/FPS Settings:** Opens into **"Generic Sand Digging Simulator"** over a live scenic beach view with **Play** (dynamic Zone Select), **Settings** (Graphics presets `Low`/`Medium`/`High`, configurable Framerate cap defaulting to **60 FPS**, optional FPS counter), and in-game **Return to Start Menu** to switch zones anytime.
-2. **Stylized Low-Poly Sunny Beach (Zone 1):** Animated rolling ocean swells, shoreline surf waves washing up onto the beach, wind-rustling palm trees & bushes, handcrafted Seller/Shop/Altar stalls, warning-tape digging pit, and Rocket Launchpad.
-3. **Chunked 10m × 10m Voxel Pit (Down to 5,000m):** Sparse vertical voxel chunks with 5 progressive sand layers, layer hardness scaling, and unbreakable Bedrock at max depth.
-4. **Pit Collapse & Death System:** Every 10 minutes (configurable), the pit warns players and **Collapses** (refilling with fresh sand). Players caught inside die, dropping 20% of coins and at least 40% of stored sand stacks and valuables — use free instant **Surface Recall** (`R`) to escape in time!
-5. **Stackable Inventory & 6-Tier Rarity VFX:** Sand stacks cleanly by layer type and valuables stack by item type across 40 treasures, with animated gradients and 2D `<canvas>` particle effects from Common up to Exotic.
-6. **Progression & Ending Cutscene:** 10 digging tools (with first-person 3D viewmodels), 10 backpacks, 5 consumables (Dynamite, Treasure Radar, Overclock Energy Drink, Lucky Charm Potion, Mega TNT Barrel), Offering Altar funding (`$5,000,000`), and a full Rocket Space Launch ending cutscene.
-7. **Automatic `localStorage` Saves:** Persists money, gear, stackable inventory, Codex, altar progress, collapse timer, graphics/FPS preferences, and excavated pit tunnels across page refreshes.
+1. **Live Title Screen & Configurable Layer Length:** Opens over a gently panning animated desert oasis with **Start Digging / Continue Digging**, **Start Fresh World**, and customizable **Layer Length** (`100m`–`1,000m` per layer; presets `150m`, `250m`, `500m` default = `5,500m` total, `750m`, `1,000m`).
+2. **Real 2D Micro-Voxel & Fluid Physics:** Granular falling sand and 45° avalanches, chunky gravel cascades, crumbling soft dirt/clay overhangs, flowing oasis water that floods shafts, fracture cracks on damaged hard rock, and collapsing surface props (palm trees, trader camp stall, desert bushes, purple lotus, cattails/reeds, and detaching surface torches).
+3. **11 Subterranean Layers & 28 Materials:** Progress from *Sunlit Oasis Sands* through *Redrock Gravel Basin*, *Limestone Caverns*, *Granite Depths*, *Obsidian Mantle*, *Celestial Core*, *Volcanic*, *Abyss*, *Void*, *Unknown*, and *Underworld* — shattering glowing rune-etched Ancient Seal Barriers along the way.
+4. **49 Pixel-Art Treasures & 2D Atmospheric Lighting:** Buried valuables only gleam and appear inside your Lantern radius, pop loose with bounce physics when excavated, magnetically fly into your satchel, and log into the **Treasure Field Guide** across 5 rarity tiers (`Common`, `Uncommon`, `Rare`, `Epic`, `Legendary`).
+5. **Upgrades, Auto-Tools & Field Supplies:** 6 stat upgrades (Tool Strength with 4 evolving pickaxe blade colors, Excavation Radius, Swing Cadence, Satchel Capacity, Merchant Appraisal, Lantern Brilliance), 4 auto-tools (Clockwork Mole Drones, Drone Diamond Bits, Seismic Bore Beam, Relic Magnet Field), plus Dynamite and Wall Torches.
+6. **Procedural Web Audio SFX & 11-Layer BGM:** Material-specific digging foley, avalanche/water sounds, rarity crystal chimes, explosions, and 11 distinct crossfading procedural music themes (one per subterranean layer) with one-click Mute.
+7. **Automatic `localStorage` Persistence:** Saves coins, stats, unlocked layers, layer length, satchel, Field Guide discoveries, upgrades, auto-tools, consumables, active tool, and mute preference automatically.
 
 ## Built with
-HTML, CSS, vanilla JavaScript (ES Modules), Three.js (CDN import map), and `localStorage`, with help from a coding agent. See `docs/SPEC.md`, `docs/TESTS.md`, and `docs/PROMPT_LOG.md`.
+Vite, React, TypeScript, Tailwind CSS, HTML5 2D Canvas, Web Audio API, and `localStorage`, structured under `module-architecture.md`. See `docs/SPEC.md`, `docs/TESTS.md`, and `docs/PROMPT_LOG.md`.

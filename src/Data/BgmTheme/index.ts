@@ -1,0 +1,402 @@
+import { reconcile_list } from "../../Core/Reconciler";
+import { BgmThemeDef } from "../../Core/Types";
+import { BGM_THEME_DEFAULTS } from "./defaults";
+
+export const BGM_THEMES: BgmThemeDef[] = reconcile_list<BgmThemeDef>(
+  [
+    // Layer 0: Sunlit Oasis Sands — D Dorian / Arabian breeze
+    {
+      name: "Sunlit Oasis Sands",
+      bpm: 96,
+      lead_voice: "oud",
+      filter_freq: 2500,
+      delay_wet: 0.16,
+      delay_time: 0.28,
+      lead: [
+        62, null, 65, 67, 69, null, 67, 65,
+        64, null, 62, null, 60, null, 62, null,
+        62, null, 65, 69, 72, null, 70, 69,
+        67, null, 65, 64, 62, null, null, null,
+      ],
+      arp: [
+        null, 69, null, 65, null, 69, null, 62,
+        null, 67, null, 64, null, 67, null, 60,
+        null, 70, null, 65, null, 70, null, 65,
+        null, 69, null, 64, null, 67, null, 64,
+      ],
+      bass: [
+        38, null, null, null, 45, null, null, null,
+        36, null, null, null, 43, null, null, null,
+        34, null, null, null, 41, null, null, null,
+        33, null, null, null, 40, null, 38, null,
+      ],
+      chords: [
+        [50, 57, 62],
+        [48, 55, 60],
+        [46, 53, 58],
+        [45, 52, 57],
+      ],
+      pulse: [
+        0.5, 0, 0.25, 0, 0.35, 0, 0.2, 0.15,
+        0.5, 0, 0.25, 0, 0.35, 0, 0.2, 0,
+        0.5, 0, 0.25, 0, 0.35, 0, 0.2, 0.15,
+        0.5, 0, 0.25, 0, 0.3, 0, 0.15, 0,
+      ],
+    },
+    // Layer 1: Redrock Gravel Basin — A Minor / Dorian
+    {
+      name: "Redrock Gravel Basin",
+      bpm: 92,
+      lead_voice: "marimba",
+      filter_freq: 2150,
+      delay_wet: 0.2,
+      delay_time: 0.31,
+      lead: [
+        57, null, 60, null, 64, 62, 60, null,
+        59, null, 57, 55, 57, null, null, null,
+        64, null, 67, null, 69, 67, 64, null,
+        62, null, 60, 59, 57, null, null, null,
+      ],
+      arp: [
+        null, 64, null, 60, null, 64, null, 60,
+        null, 62, null, 59, null, 62, null, 55,
+        null, 65, null, 60, null, 65, null, 60,
+        null, 64, null, 59, null, 62, null, 59,
+      ],
+      bass: [
+        45, null, null, 45, 48, null, null, null,
+        43, null, null, 43, 47, null, null, null,
+        41, null, null, 41, 45, null, null, null,
+        40, null, null, 40, 43, null, 40, null,
+      ],
+      chords: [
+        [45, 52, 57],
+        [43, 50, 55],
+        [41, 48, 53],
+        [40, 47, 52],
+      ],
+      pulse: [
+        0.45, 0, 0, 0.2, 0.35, 0, 0.25, 0,
+        0.45, 0, 0, 0.2, 0.35, 0, 0.2, 0,
+        0.45, 0, 0, 0.2, 0.35, 0, 0.25, 0,
+        0.45, 0, 0, 0.2, 0.3, 0, 0, 0,
+      ],
+    },
+    // Layer 2: Limestone Caverns — E Minor
+    {
+      name: "Limestone Caverns",
+      bpm: 80,
+      lead_voice: "crystal",
+      filter_freq: 2800,
+      delay_wet: 0.32,
+      delay_time: 0.37,
+      lead: [
+        64, null, null, 67, 71, null, null, 69,
+        67, null, 66, null, 64, null, null, null,
+        71, null, null, 74, 76, null, 74, null,
+        71, null, 69, null, 67, null, 66, null,
+      ],
+      arp: [
+        null, 71, null, null, 76, null, null, 71,
+        null, 72, null, null, 76, null, null, 72,
+        null, 69, null, null, 72, null, null, 69,
+        null, 71, null, null, 75, null, null, 71,
+      ],
+      bass: [
+        40, null, null, null, null, null, 47, null,
+        36, null, null, null, null, null, 43, null,
+        33, null, null, null, null, null, 40, null,
+        35, null, null, null, null, null, 42, null,
+      ],
+      chords: [
+        [52, 55, 59],
+        [48, 52, 55],
+        [45, 48, 52],
+        [47, 51, 54],
+      ],
+    },
+    // Layer 3: Granite Depths — C Minor
+    {
+      name: "Granite Depths",
+      bpm: 88,
+      lead_voice: "stone_organ",
+      filter_freq: 1900,
+      delay_wet: 0.24,
+      delay_time: 0.33,
+      lead: [
+        60, null, 63, null, 67, null, 65, 63,
+        62, null, null, 58, 60, null, null, null,
+        67, null, 68, null, 70, null, 67, 65,
+        63, null, 62, null, 60, null, null, null,
+      ],
+      arp: [
+        55, null, 60, null, 63, null, 60, null,
+        56, null, 60, null, 63, null, 60, null,
+        58, null, 62, null, 65, null, 62, null,
+        55, null, 59, null, 62, null, 59, null,
+      ],
+      bass: [
+        36, null, 36, null, 43, null, 36, null,
+        32, null, 32, null, 39, null, 32, null,
+        34, null, 34, null, 41, null, 34, null,
+        31, null, 31, null, 38, null, 35, null,
+      ],
+      chords: [
+        [48, 51, 55],
+        [44, 48, 51],
+        [46, 50, 53],
+        [43, 47, 50],
+      ],
+      pulse: [
+        0.4, 0, 0, 0, 0.3, 0, 0, 0,
+        0.4, 0, 0, 0, 0.3, 0, 0.2, 0,
+        0.4, 0, 0, 0, 0.3, 0, 0, 0,
+        0.4, 0, 0, 0, 0.35, 0, 0.2, 0,
+      ],
+    },
+    // Layer 4: Obsidian Mantle — D Phrygian
+    {
+      name: "Obsidian Mantle",
+      bpm: 84,
+      lead_voice: "volcanic",
+      filter_freq: 1550,
+      delay_wet: 0.28,
+      delay_time: 0.35,
+      lead: [
+        62, null, 63, null, 65, null, 63, 62,
+        57, null, null, 60, 62, null, null, null,
+        69, null, 70, null, 69, 67, 65, null,
+        63, null, 62, null, 60, null, 57, null,
+      ],
+      arp: [
+        null, 57, null, 62, null, 63, null, 62,
+        null, 58, null, 63, null, 65, null, 63,
+        null, 55, null, 60, null, 62, null, 60,
+        null, 57, null, 61, null, 64, null, 61,
+      ],
+      bass: [
+        38, null, null, 38, null, null, 45, null,
+        39, null, null, 39, null, null, 46, null,
+        36, null, null, 36, null, null, 43, null,
+        33, null, null, 33, null, null, 40, null,
+      ],
+      chords: [
+        [50, 57, 62],
+        [51, 58, 63],
+        [48, 55, 60],
+        [45, 52, 57],
+      ],
+    },
+    // Layer 5: Celestial Core — F# Lydian
+    {
+      name: "Celestial Core",
+      bpm: 74,
+      lead_voice: "celestial",
+      filter_freq: 3200,
+      delay_wet: 0.38,
+      delay_time: 0.4,
+      lead: [
+        66, null, 70, null, 73, null, 78, null,
+        77, null, 73, null, 72, null, null, null,
+        70, null, 73, null, 75, null, 80, null,
+        78, null, 75, null, 73, null, null, null,
+      ],
+      arp: [
+        73, null, 78, null, 82, null, 78, null,
+        75, null, 80, null, 84, null, 80, null,
+        70, null, 75, null, 78, null, 75, null,
+        73, null, 77, null, 80, null, 77, null,
+      ],
+      bass: [
+        42, null, null, null, null, null, 49, null,
+        44, null, null, null, null, null, 51, null,
+        39, null, null, null, null, null, 46, null,
+        37, null, null, null, null, null, 44, null,
+      ],
+      chords: [
+        [54, 58, 61, 65],
+        [56, 60, 63, 66],
+        [51, 54, 58, 61],
+        [49, 53, 56, 61],
+      ],
+    },
+    // Layer 6: Volcanic — E Phrygian Dominant
+    {
+      name: "Volcanic",
+      bpm: 102,
+      lead_voice: "volcanic",
+      filter_freq: 1850,
+      delay_wet: 0.22,
+      delay_time: 0.29,
+      lead: [
+        64, null, 65, 68, 69, null, 68, 65,
+        64, null, 62, null, 64, null, null, null,
+        71, null, 72, 71, 69, null, 68, 65,
+        64, null, 65, 62, 64, null, null, null,
+      ],
+      arp: [
+        52, 59, null, 64, 53, 60, null, 65,
+        52, 59, null, 64, 50, 57, null, 62,
+        52, 59, null, 68, 53, 60, null, 65,
+        50, 57, null, 62, 52, 59, null, 64,
+      ],
+      bass: [
+        40, null, 40, null, 41, null, 40, null,
+        38, null, 38, null, 40, null, 47, null,
+        40, null, 40, null, 41, null, 45, null,
+        38, null, 40, null, 40, null, null, null,
+      ],
+      chords: [
+        [52, 56, 59],
+        [53, 57, 60],
+        [50, 53, 57],
+        [52, 56, 59],
+      ],
+      pulse: [
+        0.55, 0, 0.25, 0, 0.45, 0, 0.3, 0.2,
+        0.55, 0, 0.25, 0, 0.45, 0, 0.25, 0,
+        0.55, 0, 0.25, 0, 0.45, 0, 0.3, 0.2,
+        0.55, 0, 0.25, 0, 0.5, 0, 0.2, 0,
+      ],
+    },
+    // Layer 7: Abyss — B Minor
+    {
+      name: "Abyss",
+      bpm: 68,
+      lead_voice: "sonar",
+      filter_freq: 1350,
+      delay_wet: 0.42,
+      delay_time: 0.44,
+      lead: [
+        59, null, null, null, 62, null, null, 66,
+        64, null, null, null, 61, null, null, null,
+        66, null, null, null, 67, null, 66, null,
+        62, null, null, null, 59, null, null, null,
+      ],
+      arp: [
+        null, null, 66, null, null, null, 71, null,
+        null, null, 64, null, null, null, 69, null,
+        null, null, 62, null, null, null, 67, null,
+        null, null, 61, null, null, null, 66, null,
+      ],
+      bass: [
+        35, null, null, null, null, null, null, null,
+        31, null, null, null, null, null, null, null,
+        33, null, null, null, null, null, null, null,
+        30, null, null, null, null, null, 35, null,
+      ],
+      chords: [
+        [47, 50, 54],
+        [43, 47, 50],
+        [45, 49, 52],
+        [42, 47, 50],
+      ],
+    },
+    // Layer 8: Void — G# Minor
+    {
+      name: "Void",
+      bpm: 64,
+      lead_voice: "void_bell",
+      filter_freq: 2200,
+      delay_wet: 0.45,
+      delay_time: 0.48,
+      lead: [
+        68, null, null, null, null, 71, null, null,
+        70, null, null, null, 66, null, null, null,
+        75, null, null, null, null, 73, null, null,
+        71, null, null, 68, null, null, null, null,
+      ],
+      arp: [
+        null, null, null, 75, null, null, null, 68,
+        null, null, null, 73, null, null, null, 66,
+        null, null, null, 71, null, null, null, 64,
+        null, null, null, 70, null, null, null, 63,
+      ],
+      bass: [
+        32, null, null, null, null, null, null, null,
+        30, null, null, null, null, null, null, null,
+        28, null, null, null, null, null, null, null,
+        27, null, null, null, null, null, null, null,
+      ],
+      chords: [
+        [44, 51, 56],
+        [42, 49, 54],
+        [40, 47, 52],
+        [39, 46, 51],
+      ],
+    },
+    // Layer 9: Unknown — C# Lydian/Locrian hybrid
+    {
+      name: "Unknown",
+      bpm: 78,
+      lead_voice: "anomaly",
+      filter_freq: 2650,
+      delay_wet: 0.4,
+      delay_time: 0.36,
+      lead: [
+        61, null, 67, null, 66, null, null, 64,
+        61, null, null, 68, 67, null, null, null,
+        73, null, 71, null, 67, null, 66, null,
+        64, null, 67, null, 61, null, null, null,
+      ],
+      arp: [
+        67, null, null, 73, null, 71, null, null,
+        66, null, null, 72, null, 68, null, null,
+        64, null, null, 70, null, 67, null, null,
+        63, null, null, 69, null, 66, null, null,
+      ],
+      bass: [
+        37, null, null, null, 43, null, null, null,
+        36, null, null, null, 42, null, null, null,
+        35, null, null, null, 41, null, null, null,
+        34, null, null, null, 40, null, null, null,
+      ],
+      chords: [
+        [49, 55, 61],
+        [48, 54, 60],
+        [47, 53, 59],
+        [46, 52, 58],
+      ],
+    },
+    // Layer 10: Underworld — D Harmonic Minor
+    {
+      name: "Underworld",
+      bpm: 96,
+      lead_voice: "hell_organ",
+      filter_freq: 2050,
+      delay_wet: 0.3,
+      delay_time: 0.32,
+      lead: [
+        62, null, 65, null, 69, null, 70, 69,
+        68, null, 69, null, 65, null, 62, null,
+        74, null, 73, null, 70, null, 69, 65,
+        64, null, 61, null, 62, null, null, null,
+      ],
+      arp: [
+        50, 57, 62, null, 50, 57, 65, null,
+        46, 53, 58, null, 46, 53, 62, null,
+        43, 50, 55, null, 43, 50, 58, null,
+        45, 52, 57, null, 45, 55, 61, null,
+      ],
+      bass: [
+        38, null, 38, null, 45, null, 38, null,
+        34, null, 34, null, 41, null, 34, null,
+        31, null, 31, null, 38, null, 31, null,
+        33, null, 33, null, 40, null, 37, null,
+      ],
+      chords: [
+        [50, 53, 57],
+        [46, 50, 53],
+        [43, 46, 50],
+        [45, 49, 52],
+      ],
+      pulse: [
+        0.5, 0, 0, 0, 0.4, 0, 0, 0,
+        0.5, 0, 0, 0, 0.4, 0, 0.25, 0,
+        0.5, 0, 0, 0, 0.4, 0, 0, 0,
+        0.55, 0, 0.2, 0, 0.45, 0, 0.25, 0,
+      ],
+    },
+  ],
+  BGM_THEME_DEFAULTS
+);

@@ -71,3 +71,37 @@ When game is launched, player enters the start menu showing "Generic Sand Diggin
 - Result: Worked
 - What I checked or changed myself: STUDENT TO FILL IN
 - Commit: STUDENT TO FILL IN
+
+
+## Entry 04 - 2026-12-10 20:15
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Analyze voxel-deep-digging-incremental.zip (Oasis Delver) and update all related project Markdown documentation to the new game using the module-architecture.md blueprint.
+- Prompt (exact): "Analyze the zip file and update the related MD files to the new game. The current project is disbanded and this is the new project. However, migrate the zip file's project architecture to the module-architecture.md."
+- What the agent did: Extracted and analyzed voxel-deep-digging-incremental.zip (Oasis Delver — 2D micro-voxel digging incremental), confirmed stack/scope/style choices with the user (Vite + React + TypeScript + Tailwind migrated into src/Core, src/Managers, src/Configs, src/Data with reconciler, src/Components, and src/Styles; snake_case/PascalCase/SCREAMING_SNAKE_CASE with non-strict quotes; MD-only pass), and updated all project documentation and agent guidelines to replace the disbanded 3D sand-digging project.
+- Files changed: AGENTS.md, README.md, docs/SPEC.md, docs/TESTS.md, .agents/skills/critique/SKILL.md, .agents/rules/swarm-workers.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 05 - 2026-12-10 20:22
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Sync updated project docs with the user's edits to css-style.md, submission-check.md, and add-feature/SKILL.md.
+- Prompt (exact): "have you notice a few md changes ive made beforehand? Ive changed the css rules, and a few skills."
+- What the agent did: Diffed the user's working-tree edits in .agents/rules/css-style.md, .agents/rules/submission-check.md, and .agents/skills/add-feature/SKILL.md, and removed stale 375px/44px tap-target and form-validation references from docs/SPEC.md, docs/TESTS.md, and .agents/skills/critique/SKILL.md so all docs align with the updated rules.
+- Files changed: docs/SPEC.md, docs/TESTS.md, .agents/skills/critique/SKILL.md, docs/PROMPT_LOG.md
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN
+
+
+## Entry 06 - 2026-12-10 20:42
+- Tool and model: Antigravity (Gemini 4 Neon High)
+- Goal: Rename the project to Digging Incremental and migrate the entire voxel-deep-digging-incremental.zip codebase into the module-architecture.md layout.
+- Prompt (exact): "change name from oasis delver to Digging Incremental
+proceed with migration, no need for swarms"
+- What the agent did: Renamed the game to Digging Incremental across all docs and UI, cleaned old empty src/ folders, set up the Vite + React + TypeScript + Tailwind project, migrated all game logic into src/Core/, src/Configs/, reconciled src/Data/ (8 domains), normalized src/Managers/ (9 BaseManager subclasses), src/Components/ (5 React views), src/Styles/Main.css (using :root CSS colour variables), src/App.tsx, and src/Main.tsx, then verified npm run lint, npm run build, and live browser gameplay with zero errors.
+- Files changed: AGENTS.md, README.md, docs/SPEC.md, docs/TESTS.md, docs/PROMPT_LOG.md, package.json, package-lock.json, index.html, tsconfig.json, vite.config.ts, .gitignore, src/Main.tsx, src/App.tsx, src/Styles/Main.css, src/Core/*, src/Configs/*, src/Data/**/*, src/Managers/*, src/Components/*
+- Result: Worked
+- What I checked or changed myself: STUDENT TO FILL IN
+- Commit: STUDENT TO FILL IN

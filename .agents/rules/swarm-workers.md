@@ -10,8 +10,8 @@ When spawning `/swarm` or `/teamwork` workers, call `swarm` (`action: "models", 
 ## Builder (Hybrid Policy)
 - **Skill:** `builder` (`.agents/skills/builder/SKILL.md`)
 - **Models:**
-  - **Visual, 3D, UI, VFX & Complex Polish Builders** (e.g., `builder-world`, `builder-player`, `builder-ui`, `builder-vfx`, `builder-polish`): `Gemini 4 Neon (High)`
-  - **Structured Core, Data, Gameplay & Economy Builders** (e.g., `builder-core`, `builder-data`, `builder-gameplay`, `builder-economy`): `Gemini 4 Hydrogen (High)` — the Coordinator may elevate any Builder to `Gemini 4 Neon (High)` whenever task complexity or visual quality requires it.
+  - **Visual, 2D Canvas Renderer, UI, Audio & Complex Polish Builders** (e.g., `builder-world`, `builder-renderer`, `builder-ui`, `builder-audio`, `builder-polish`): `Gemini 4 Neon (High)`
+  - **Structured Core, Config, Data, Gameplay & Economy Builders** (e.g., `builder-core`, `builder-data`, `builder-gameplay`, `builder-economy`): `Gemini 4 Hydrogen (High)` — the Coordinator may elevate any Builder to `Gemini 4 Neon (High)` whenever task complexity or visual quality requires it.
 - **Workspace:** `share` when multiple builders edit in parallel (otherwise `inherit`).
 
 ## Verifier
