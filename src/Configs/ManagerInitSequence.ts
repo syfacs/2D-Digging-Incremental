@@ -1,9 +1,10 @@
 import { BgmManager } from "@/Managers/BgmManager";
 import { BaseManager } from "../Core/BaseManager";
+import { GameManager } from "@/Managers/GameManager";
 
-type SequenceStep<T extends BaseManager = BaseManager> = {
+export type SequenceStep<T extends BaseManager = BaseManager> = {
   key: string;
-  create: () => T;
+  create: (game : GameManager) => T;
   init: (manager: T) => void;
   destroy: (manager: T) => void;
 };
@@ -20,3 +21,16 @@ export const SEQUENCE_CONFIG: SequenceStep[] = [
     destroy: (manager) => { manager.destroy(); },
   }),
 ];
+
+// "bgm_manager" | ...
+export type ManagerKey = (typeof SEQUENCE_CONFIG)[number]["key"];
+
+// { bgm_manager: BgmManager; ... }
+export type ManagerMap = {
+  [S in (typeof SEQUENCE_CONFIG)[number] as S["key"]]: ReturnType<S["create"]>;
+};
+
+// { bgm_manager: { key: "bgm_manager"; create: ...; init: ...; destroy: ... } }
+export type ManagerDefinitionMap = {
+  [S in (typeof SEQUENCE_CONFIG)[number] as S["key"]]: S;
+};  

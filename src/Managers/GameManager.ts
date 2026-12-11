@@ -1,4 +1,4 @@
-import { SEQUENCE_CONFIG } from "@/Configs/ManagerInitSequence";
+import { SEQUENCE_CONFIG, SequenceStep } from "@/Configs/ManagerInitSequence";
 import {
   get_satchel_capacity,
   get_seismic_interval,
@@ -33,11 +33,26 @@ import { PlayerManager } from "./PlayerManager";
 import { RendererManager } from "./RendererManager";
 import { SaveManager } from "./SaveManager";
 import { VoxelWorldManager } from "./VoxelWorldManager";
+import { ToggleRightIcon } from "lucide-react";
+
+class Manager {
+  definition : SequenceStep;
+  self : unknown;
+
+  constructor(def : SequenceStep, manager : unknown) {
+    this.definition = def
+    this.self = manager;
+  }
+}
 
 export class GameManager extends BaseManager {
   public readonly events = new EventBus<GameEventMap>();
 
-  private managers: Record<string, BaseManager> = {};
+  private define_type<T extends BaseManager>(manager : T) {
+    return manager as T;
+  }
+
+  private managers = {};
   private bgm_manager: BgmManager;
   private audio_manager: AudioManager;
   private save_manager: SaveManager;
@@ -75,6 +90,11 @@ export class GameManager extends BaseManager {
 
   constructor() {
     super();
+
+    SEQUENCE_CONFIG.forEach(v => {
+      const manager = v.create(this);
+      // this.managers[v.key] = new Manager(v, manager as typeof v.m);
+    })
 
     this.bgm_manager = new BgmManager();
     this.audio_manager = new AudioManager(this.bgm_manager);
